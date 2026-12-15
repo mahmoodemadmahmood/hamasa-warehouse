@@ -899,6 +899,7 @@
       </div>
 
       <div class="topbar-actions">
+        <span class="badge-pill" id="syncStatusBadge">☁️ جاري المزامنة...</span>
         <span class="badge-pill" id="adminStatusBadge">🔒 الإدارة: مقفلة</span>
         <button class="btn btn-gold btn-sm" id="topAdminBtn">إدارة / دخول</button>
       </div>
@@ -945,7 +946,7 @@
     </nav>
 
     <div class="drawer-foot">
-      <div>البيانات محفوظة محلياً على هذا الجهاز (`localStorage`).</div>
+      <div>مرتبط بقاعدة البيانات السحابية (hamasa_inventory).</div>
     </div>
   </aside>
 
@@ -959,7 +960,7 @@
         </svg>
         <div class="hero-text">
           <h2>مخزن حماصة — سحب وإضافة فورية</h2>
-          <p>إدارة مباشرة للمواد وحركات الصباح والمساء بحفظ محلي مستقل.</p>
+          <p>مزامنة مباشرة للرصيد والرموز والحركات عبر جميع الأجهزة.</p>
         </div>
       </div>
       <div class="hero-meta no-print">
@@ -1256,6 +1257,9 @@
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
+    const DB_URL = 'https://cafe-warehouse-app-default-rtdb.firebaseio.com';
+    const DB_ROOT = `${DB_URL}/hamasa_inventory`;
+
     const STORAGE_KEYS = {
       items: 'hamasa_wh_items_v1',
       trash: 'hamasa_wh_trash_v1',
@@ -1275,16 +1279,24 @@
       adminUnlocked: false,
       pendingAdminAction: null,
       pendingMovement: null,
-      activeTab: 'inventory'
+      activeTab: 'inventory',
+      cloudConnected: false
     };
 
-    function loadState() {
+    function setSyncBadge(text, ok = true) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.borderColor = ok ? 'rgba(229, 173, 75, 0.55)' : 'rgba(252, 165, 165, 0.75)';
+    }
+
+    function loadLocalState() {
       try {
         state.items = JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || '[]');
         state.trash = JSON.parse(localStorage.getItem(STORAGE_KEYS.trash) || '[]');
         state.logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]');
         state.stocktakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.stocktakes) || '[]');
-        state.pin = localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN;
+        state.pin = String(localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN).trim();
       } catch {
         state.items = [];
         state.trash = [];
@@ -1294,12 +1306,63 @@
       }
     }
 
-    function saveState() {
+    function saveLocalState() {
       localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(state.items));
       localStorage.setItem(STORAGE_KEYS.trash, JSON.stringify(state.trash));
       localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(state.logs));
       localStorage.setItem(STORAGE_KEYS.stocktakes, JSON.stringify(state.stocktakes));
-      localStorage.setItem(STORAGE_KEYS.pin, state.pin);
+      localStorage.setItem(STORAGE_KEYS.pin, String(state.pin).trim());
+    }
+
+    async function pushToCloud() {
+      saveLocalState();
+      try {
+        const payload = {
+          items: state.items,
+          trash: state.trash,
+          logs: state.logs,
+          stocktakes: state.stocktakes,
+          pin: String(state.pin).trim(),
+          updatedAt: new Date().toISOString()
+        };
+        const res = await fetch(`${DB_ROOT}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Cloud write failed');
+        state.cloudConnected = true;
+        setSyncBadge('☁️ متصل ومتزامن', true);
+      } catch {
+        state.cloudConnected = false;
+        setSyncBadge('📴 حفظ محلي مؤقت', false);
+      }
+    }
+
+    async function syncFromCloud() {
+      try {
+        const res = await fetch(`${DB_ROOT}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Cloud read failed');
+        const data = await res.json();
+
+        if (data && typeof data === 'object') {
+          state.items = Array.isArray(data.items) ? data.items : [];
+          state.trash = Array.isArray(data.trash) ? data.trash : [];
+          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          state.stocktakes = Array.isArray(data.stocktakes) ? data.stocktakes : [];
+          state.pin = data.pin ? String(data.pin).trim() : DEFAULT_PIN;
+          saveLocalState();
+        } else {
+          // Initialize cloud node on first run
+          await pushToCloud();
+        }
+        state.cloudConnected = true;
+        setSyncBadge('☁️ متصل ومتزامن', true);
+        renderAll();
+      } catch {
+        state.cloudConnected = false;
+        setSyncBadge('📴 وضع محلي (راجع Rules)', false);
+      }
     }
 
     function showToast(message, type = '') {
@@ -1404,9 +1467,11 @@
       showToast('تم قفل الإدارة');
     });
 
-    document.getElementById('pinVerifyForm').addEventListener('submit', (e) => {
+    document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (pinModalInput.value.trim() === state.pin) {
+      await syncFromCloud();
+      const enteredPin = pinModalInput.value.trim();
+      if (enteredPin === String(state.pin).trim()) {
         state.adminUnlocked = true;
         const cb = state.pendingAdminAction;
         pinModal.classList.remove('open');
@@ -1487,7 +1552,7 @@
       setTimeout(() => document.getElementById('approveConfirmMovBtn')?.focus(), 80);
     }
 
-    document.getElementById('approveConfirmMovBtn').addEventListener('click', () => {
+    document.getElementById('approveConfirmMovBtn').addEventListener('click', async () => {
       const pm = state.pendingMovement;
       if (!pm) return;
       const item = state.items.find(i => i.id === pm.itemId);
@@ -1513,7 +1578,7 @@
       const inp = document.getElementById(pm.inputId);
       if (inp) inp.value = '';
 
-      saveState();
+      await pushToCloud();
       closeConfirmMovModal();
       renderAll();
       showToast(
@@ -1524,7 +1589,7 @@
       );
     });
 
-    document.getElementById('addItemForm').addEventListener('submit', (e) => {
+    document.getElementById('addItemForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.adminUnlocked) return;
 
@@ -1563,7 +1628,7 @@
         });
       }
 
-      saveState();
+      await pushToCloud();
       e.target.reset();
       document.getElementById('newItemQty').value = '0';
       document.getElementById('newItemMin').value = '0';
@@ -1571,7 +1636,7 @@
       showToast(`تمت إضافة "${name}"`, 'success');
     });
 
-    function moveItemToTrash(itemId) {
+    async function moveItemToTrash(itemId) {
       if (!state.adminUnlocked) {
         showToast('الحذف متاح لوضع الإدارة فقط', 'error');
         return;
@@ -1580,31 +1645,31 @@
       if (idx === -1) return;
       const [removed] = state.items.splice(idx, 1);
       state.trash.unshift(removed);
-      saveState();
+      await pushToCloud();
       renderAll();
       showToast(`تم نقل "${removed.name}" إلى السلة`);
     }
 
-    function restoreFromTrash(itemId) {
+    async function restoreFromTrash(itemId) {
       if (!state.adminUnlocked) return;
       const idx = state.trash.findIndex(i => i.id === itemId);
       if (idx === -1) return;
       const [restored] = state.trash.splice(idx, 1);
       state.items.unshift(restored);
-      saveState();
+      await pushToCloud();
       renderAll();
       showToast(`تم استرجاع "${restored.name}"`, 'success');
     }
 
-    function deleteForever(itemId) {
+    async function deleteForever(itemId) {
       if (!state.adminUnlocked) return;
       state.trash = state.trash.filter(i => i.id !== itemId);
-      saveState();
+      await pushToCloud();
       renderAll();
       showToast('تم الحذف النهائي');
     }
 
-    document.getElementById('saveStocktakeBtn').addEventListener('click', () => {
+    document.getElementById('saveStocktakeBtn').addEventListener('click', async () => {
       if (!state.items.length) {
         showToast('لا توجد مواد للجرد', 'error');
         return;
@@ -1630,12 +1695,12 @@
         timestamp: new Date().toISOString(),
         rows
       });
-      saveState();
+      await pushToCloud();
       renderStocktake();
       showToast('تم حفظ لقطة الجرد', 'success');
     });
 
-    document.getElementById('changePinForm').addEventListener('submit', (e) => {
+    document.getElementById('changePinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.adminUnlocked) return;
       const p1 = document.getElementById('newPinInput').value.trim();
@@ -1645,9 +1710,9 @@
         return;
       }
       state.pin = p1;
-      saveState();
+      await pushToCloud();
       e.target.reset();
-      showToast('تم تحديث رمز PIN', 'success');
+      showToast('تم تحديث رمز PIN على كل الأجهزة', 'success');
     });
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
@@ -1673,14 +1738,14 @@
       const file = e.target.files?.[0];
       if (!file || !state.adminUnlocked) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
           state.items = Array.isArray(parsed.items) ? parsed.items : [];
           state.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
           state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           state.stocktakes = Array.isArray(parsed.stocktakes) ? parsed.stocktakes : [];
-          saveState();
+          await pushToCloud();
           renderAll();
           showToast('تم الاستيراد بنجاح', 'success');
         } catch {
@@ -1691,14 +1756,14 @@
       e.target.value = '';
     });
 
-    document.getElementById('resetSystemBtn').addEventListener('click', () => {
+    document.getElementById('resetSystemBtn').addEventListener('click', async () => {
       if (!state.adminUnlocked) return;
       if (!confirm('تصفير جميع البيانات إلى الصفر؟')) return;
       state.items = [];
       state.trash = [];
       state.logs = [];
       state.stocktakes = [];
-      saveState();
+      await pushToCloud();
       renderAll();
       showToast('تم التصفير إلى الصفر');
     });
@@ -1996,8 +2061,10 @@
       document.getElementById(id).addEventListener('change', renderLogs);
     });
 
-    loadState();
+    loadLocalState();
     renderAll();
+    syncFromCloud();
+    setInterval(syncFromCloud, 8000);
   </script>
 </body>
 </html>
