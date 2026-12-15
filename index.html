@@ -5,15 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#5a0e16">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="حماصة • HAMASA">
     <title>حماصة (HAMASA) | نظام إدارة المخزن والجرد</title>
-
-    <!-- أيقونة الشاشة الرئيسية للآيفون والويب (يتم توليدها تلقائياً من نفس شعار حماصة الدائري) -->
-    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
-    <link id="favicon-link" rel="icon" type="image/png" href="">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
     <link id="manifest-link" rel="manifest" href="">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1107,92 +1102,27 @@
             });
         }
 
-        // توليد أيقونة الشاشة الرئيسية للتلفون (آيفون وأندرويد) بنفس شعار حماصة الدائري تماماً
-        function applyPhoneHomeScreenIcon() {
+        // ربط نفس اللوكو الدائري كأيقونة شاشة التلفون
+        function setPhoneHomeScreenLogo() {
             const tpl = document.getElementById('hamasa-circular-emblem-template');
-            if (!tpl) return;
-            const svgEl = tpl.content.querySelector('svg');
-            if (!svgEl) return;
-
-            const serializer = new XMLSerializer();
-            let svgString = serializer.serializeToString(svgEl);
-            if (!svgString.includes('xmlns="http://www.w3.org/2000/svg"')) {
-                svgString = svgString.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            const svg = tpl && tpl.content.querySelector('svg');
+            if (!svg) return;
+            const rawSvg = new XMLSerializer().serializeToString(svg).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rawSvg);
+            const appleIcon = document.getElementById('apple-touch-icon-link');
+            const manifestLink = document.getElementById('manifest-link');
+            if (appleIcon) appleIcon.href = svgUrl;
+            if (manifestLink) {
+                const manifest = {
+                    name: 'حماصة • HAMASA',
+                    short_name: 'حماصة',
+                    display: 'standalone',
+                    background_color: '#5a0e16',
+                    theme_color: '#5a0e16',
+                    icons: [{ src: svgUrl, sizes: '240x240', type: 'image/svg+xml' }]
+                };
+                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
             }
-
-            const renderPngDataUrl = (size) => new Promise(resolve => {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return resolve('');
-
-                // خلفية متناسقة خلف الدائرة حتى تطلع نظيفة على شاشة التلفون
-                ctx.fillStyle = '#3d070d';
-                ctx.fillRect(0, 0, size, size);
-
-                const img = new Image();
-                const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-                const url = URL.createObjectURL(svgBlob);
-
-                img.onload = () => {
-                    ctx.drawImage(img, 0, 0, size, size);
-                    URL.revokeObjectURL(url);
-                    try {
-                        resolve(canvas.toDataURL('image/png'));
-                    } catch (_) {
-                        resolve('');
-                    }
-                };
-                img.onerror = () => {
-                    URL.revokeObjectURL(url);
-                    resolve('');
-                };
-                img.src = url;
-            });
-
-            const applyIcons = async () => {
-                await (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
-                const icon192 = await renderPngDataUrl(192);
-                const icon512 = await renderPngDataUrl(512);
-                const fallbackDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-
-                const appleLink = document.getElementById('apple-touch-icon-link');
-                const favLink = document.getElementById('favicon-link');
-                const manifestLink = document.getElementById('manifest-link');
-
-                const chosenIcon = icon192 || fallbackDataUrl;
-                if (appleLink) appleLink.href = chosenIcon;
-                if (favLink) favLink.href = chosenIcon;
-
-                if (manifestLink) {
-                    const manifestObj = {
-                        name: 'حماصة • HAMASA | إدارة المخزن والجرد',
-                        short_name: 'حماصة',
-                        start_url: './',
-                        display: 'standalone',
-                        background_color: '#3d070d',
-                        theme_color: '#5a0e16',
-                        icons: [
-                            {
-                                src: icon192 || fallbackDataUrl,
-                                sizes: '192x192',
-                                type: icon192 ? 'image/png' : 'image/svg+xml',
-                                purpose: 'any maskable'
-                            },
-                            {
-                                src: icon512 || fallbackDataUrl,
-                                sizes: '512x512',
-                                type: icon512 ? 'image/png' : 'image/svg+xml',
-                                purpose: 'any maskable'
-                            }
-                        ]
-                    };
-                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-                }
-            };
-
-            applyIcons();
         }
 
         // التخزين المحلي عبر localStorage — بدء صفري (0 مواد و0 حركات)
@@ -2700,7 +2630,7 @@
 
         // تهيئة التطبيق
         mountHamasaEmblems();
-        applyPhoneHomeScreenIcon();
+        setPhoneHomeScreenLogo();
         syncStaffInputsFromStore();
         setQuickDateRange('week');
         refreshAllViews();
