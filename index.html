@@ -50,7 +50,7 @@
       background: var(--cream);
       color: var(--ink);
       min-height: 100vh;
-      line-height: 1.55;
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
@@ -68,74 +68,81 @@
     .topbar-inner {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
     }
 
     .menu-toggle-btn {
       background: rgba(251, 246, 240, 0.12);
       border: 1px solid rgba(234, 182, 77, 0.45);
       color: var(--gold-light);
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: var(--radius-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 20px;
+      font-size: 18px;
+      flex-shrink: 0;
       transition: 0.2s ease;
     }
 
     .menu-toggle-btn:hover {
       background: rgba(234, 182, 77, 0.22);
-      transform: translateY(-1px);
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
     }
 
     .brand-title-wrap h1 {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: -0.2px;
       color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      line-height: 1.25;
     }
 
     .brand-title-wrap p {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--gold-pale);
       opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .badge-pill {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(234, 182, 77, 0.35);
       color: var(--gold-pale);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: var(--radius-full);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     /* Drawer & Backdrop */
@@ -160,8 +167,8 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 310px;
-      max-width: 88vw;
+      width: 300px;
+      max-width: 86vw;
       background: linear-gradient(180deg, var(--crimson-dark) 0%, var(--crimson-mid) 100%);
       color: var(--cream);
       z-index: 70;
@@ -178,7 +185,7 @@
     }
 
     .drawer-head {
-      padding: 18px;
+      padding: 16px;
       border-bottom: 1px solid rgba(234, 182, 77, 0.25);
       display: flex;
       align-items: center;
@@ -194,13 +201,13 @@
       height: 34px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 15px;
       display: grid;
       place-items: center;
     }
 
     .drawer-nav {
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -213,10 +220,10 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--cream);
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: var(--radius-md);
       text-align: right;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -246,90 +253,101 @@
     }
 
     .drawer-foot {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-top: 1px solid rgba(234, 182, 77, 0.25);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--gold-pale);
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     /* Main Layout */
     .container {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 20px 18px 60px;
+      padding: 14px 14px 54px;
     }
 
-    /* Hero Emblem Card */
+    /* Hero Banner */
     .hero-banner {
       background: linear-gradient(120deg, #ffffff 0%, #fdf8f2 55%, #f9efe2 100%);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 22px;
-      margin-bottom: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .hero-brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .hero-emblem {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
     }
 
     .hero-text h2 {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 900;
       color: var(--crimson);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+      line-height: 1.3;
     }
 
     .hero-text p {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .hero-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     /* Section Tabs Bar */
     .tabs-bar {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tab-btn {
       background: var(--surface);
       border: 1.5px solid var(--border);
       color: var(--ink);
-      padding: 10px 16px;
+      padding: 8px 13px;
       border-radius: var(--radius-full);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       transition: 0.18s ease;
       box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
     }
 
     .tab-btn:hover {
       border-color: var(--gold);
-      transform: translateY(-1px);
     }
 
     .tab-btn.active {
@@ -346,7 +364,7 @@
     .tab-pill {
       background: var(--surface-alt);
       color: var(--crimson);
-      padding: 1px 8px;
+      padding: 1px 7px;
       border-radius: var(--radius-full);
       font-size: 11px;
       font-weight: 900;
@@ -355,19 +373,38 @@
     /* KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .container {
+        padding: 20px 18px 60px;
+      }
+      .hero-emblem {
+        width: 74px;
+        height: 74px;
+      }
+      .hero-text h2 {
+        font-size: 19px;
+      }
     }
 
     .kpi-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 15px 16px;
+      padding: 12px 13px;
       box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
+      min-width: 0;
     }
 
     .kpi-card::before {
@@ -375,7 +412,7 @@
       position: absolute;
       top: 0;
       right: 0;
-      width: 5px;
+      width: 4px;
       height: 100%;
       background: var(--gold);
     }
@@ -389,16 +426,17 @@
     }
 
     .kpi-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .kpi-value {
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 900;
       color: var(--crimson);
+      line-height: 1.2;
     }
 
     .kpi-card.danger .kpi-value {
@@ -413,6 +451,9 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Cards & Panels */
@@ -420,49 +461,58 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 15px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    @media (min-width: 820px) {
+      .panel {
+        padding: 20px;
+        margin-bottom: 18px;
+      }
     }
 
     .panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
     .panel-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--crimson);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
     }
 
     /* Forms & Inputs */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 11px;
       align-items: end;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
     }
 
     .field label {
@@ -473,12 +523,12 @@
 
     .input, .select, .textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1.5px solid var(--border);
       border-radius: var(--radius-sm);
       background: #fff;
       color: var(--ink);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       transition: 0.16s ease;
     }
@@ -493,8 +543,8 @@
     .btn {
       border: none;
       border-radius: var(--radius-sm);
-      padding: 10px 16px;
-      font-size: 13px;
+      padding: 9px 14px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -512,20 +562,12 @@
     .btn-primary {
       background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(110, 17, 26, 0.22);
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(110, 17, 26, 0.2);
     }
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
       color: var(--crimson-dark);
-    }
-
-    .btn-gold:hover {
-      filter: brightness(1.04);
     }
 
     .btn-success {
@@ -551,23 +593,23 @@
     }
 
     .btn-sm {
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       border-radius: 8px;
     }
 
-    /* Tables */
+    /* Tables on Desktop + Clean Card Layout on Mobile */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
+      background: #fff;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
       background: #fff;
     }
 
@@ -575,15 +617,16 @@
       background: var(--surface-alt);
       color: var(--crimson);
       font-weight: 900;
-      font-size: 12.5px;
-      padding: 11px 12px;
+      font-size: 12px;
+      padding: 10px 11px;
       text-align: right;
       border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
     }
 
     td {
-      padding: 11px 12px;
-      font-size: 13px;
+      padding: 10px 11px;
+      font-size: 12.5px;
       border-bottom: 1px solid #f0e6d8;
       vertical-align: middle;
     }
@@ -592,19 +635,84 @@
       border-bottom: none;
     }
 
-    tr:hover td {
-      background: #fdfaf5;
+    @media (max-width: 720px) {
+      .table-wrap {
+        border: none;
+        background: transparent;
+        overflow: visible;
+      }
+
+      table.responsive-table,
+      table.responsive-table thead,
+      table.responsive-table tbody,
+      table.responsive-table th,
+      table.responsive-table tr,
+      table.responsive-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      table.responsive-table thead {
+        display: none;
+      }
+
+      table.responsive-table tr {
+        background: #fff;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      table.responsive-table tr.empty-row {
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+
+      table.responsive-table td {
+        border: none;
+        border-bottom: 1px dashed #efe4d6;
+        padding: 6px 2px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: left;
+      }
+
+      table.responsive-table td:last-child {
+        border-bottom: none;
+        padding-top: 8px;
+      }
+
+      table.responsive-table td::before {
+        content: attr(data-label);
+        font-weight: 800;
+        color: var(--muted);
+        font-size: 11.5px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      table.responsive-table td.empty-cell::before {
+        display: none;
+      }
     }
 
     /* Status Badges */
     .status-tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
+      gap: 4px;
+      padding: 3px 9px;
       border-radius: var(--radius-full);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .tag-ok {
@@ -640,26 +748,28 @@
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
+      padding: 32px 16px;
       color: var(--muted);
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border);
     }
 
     .empty-state .empty-icon {
-      font-size: 38px;
-      margin-bottom: 8px;
-      opacity: 0.75;
+      font-size: 34px;
+      margin-bottom: 6px;
     }
 
     .empty-state h4 {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--ink);
       margin-bottom: 4px;
     }
 
     .empty-state p {
-      font-size: 13px;
-      max-width: 440px;
+      font-size: 12.5px;
+      max-width: 420px;
       margin: 0 auto;
     }
 
@@ -713,15 +823,9 @@
       border: 2px solid var(--gold);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 440px;
-      padding: 22px;
+      max-width: 420px;
+      padding: 20px;
       box-shadow: var(--shadow-lg);
-      animation: popIn 0.18s ease;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
     }
 
     .modal-head {
@@ -732,7 +836,7 @@
     }
 
     .modal-head h3 {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 900;
       color: var(--crimson);
     }
@@ -740,13 +844,13 @@
     /* Toast */
     .toast-wrap {
       position: fixed;
-      bottom: 20px;
-      left: 20px;
+      bottom: 16px;
+      left: 16px;
       z-index: 100;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 360px;
+      max-width: calc(100vw - 32px);
     }
 
     .toast {
@@ -754,11 +858,10 @@
       color: #fff;
       border: 1.5px solid var(--gold);
       border-radius: var(--radius-md);
-      padding: 11px 15px;
-      font-size: 13px;
+      padding: 10px 14px;
+      font-size: 12.5px;
       font-weight: 700;
       box-shadow: var(--shadow-lg);
-      animation: slideUp 0.2s ease;
     }
 
     .toast.error {
@@ -771,22 +874,12 @@
       border-color: #86efac;
     }
 
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     @media print {
       .topbar, .drawer-backdrop, .side-drawer, .tabs-bar, .no-print, .toast-wrap, .modal-backdrop {
         display: none !important;
       }
-      body {
-        background: #fff;
-      }
-      .panel, .hero-banner, .kpi-card {
-        box-shadow: none;
-        break-inside: avoid;
-      }
+      body { background: #fff; }
+      .panel, .hero-banner, .kpi-card { box-shadow: none; }
     }
   </style>
 </head>
@@ -814,17 +907,17 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="menu-toggle-btn" id="openDrawerBtn" aria-label="فتح القائمة الجانبية" title="القائمة">☰</button>
-        <svg width="46" height="46" viewBox="0 0 120 120" aria-label="شعار حماصة">
+        <svg width="42" height="42" viewBox="0 0 120 120" style="flex-shrink:0;" aria-label="شعار حماصة">
           <use href="#hamasa-emblem-mark"></use>
         </svg>
         <div class="brand-title-wrap">
           <h1>حماصة | HAMASA</h1>
-          <p>نظام إدارة المخزن والجرد المباشر — تخزين محلي مستقل</p>
+          <p>نظام إدارة المخزن والجرد المباشر</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <span class="badge-pill" id="adminStatusBadge">🔒 وضع الإدارة: مقفل</span>
+        <span class="badge-pill" id="adminStatusBadge">🔒 الإدارة: مقفلة</span>
         <button class="btn btn-gold btn-sm" id="topAdminBtn">إدارة / دخول</button>
       </div>
     </div>
@@ -835,11 +928,11 @@
   <aside class="side-drawer" id="sideDrawer" aria-label="القائمة الجانبية">
     <div class="drawer-head">
       <div style="display:flex;align-items:center;gap:10px;">
-        <svg width="42" height="42" viewBox="0 0 120 120">
+        <svg width="40" height="40" viewBox="0 0 120 120">
           <use href="#hamasa-emblem-mark"></use>
         </svg>
         <div>
-          <div style="font-weight:900;font-size:15px;color:#fff;">حماصة | HAMASA</div>
+          <div style="font-weight:900;font-size:14.5px;color:#fff;">حماصة | HAMASA</div>
           <div style="font-size:11px;color:var(--gold-pale);">لوحة التنقل السريع</div>
         </div>
       </div>
@@ -870,26 +963,26 @@
     </nav>
 
     <div class="drawer-foot">
-      <div>البيانات تُحفظ تلقائياً على هذا الجهاز فقط (`localStorage`).</div>
+      <div>البيانات محفوظة محلياً على هذا الجهاز (`localStorage`).</div>
     </div>
   </aside>
 
   <!-- Main Container -->
   <main class="container">
-    <!-- Hero Banner with Circular Emblem -->
+    <!-- Hero Banner -->
     <section class="hero-banner">
       <div class="hero-brand">
-        <svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0;">
+        <svg class="hero-emblem" viewBox="0 0 120 120">
           <use href="#hamasa-emblem-mark"></use>
         </svg>
         <div class="hero-text">
-          <h2>مخزن حماصة — سحب وإضافة فورية بدون قيود</h2>
-          <p>إدارة مباشرة للمواد والكميات وحركات الصباح والمساء مع حفظ محلي كامل على المتصفح.</p>
+          <h2>مخزن حماصة — سحب وإضافة فورية</h2>
+          <p>إدارة مباشرة للمواد وحركات الصباح والمساء بحفظ محلي مستقل.</p>
         </div>
       </div>
       <div class="hero-meta no-print">
-        <button class="btn btn-primary btn-sm" id="quickAddItemBtn">+ إضافة بند جديد</button>
-        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        <button class="btn btn-primary btn-sm" id="quickAddItemBtn">+ إضافة بند</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة</button>
       </div>
     </section>
 
@@ -911,29 +1004,29 @@
         <span class="tab-pill" id="tabLowCount">0</span>
       </button>
       <button class="tab-btn" data-tab="admin">
-        <span>⚙️ إدارة البنود والمدير</span>
+        <span>⚙️ إدارة البنود</span>
       </button>
     </div>
 
     <!-- KPI Strip -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">إجمالي البنود النشطة</div>
+        <div class="kpi-label">إجمالي البنود</div>
         <div class="kpi-value" id="kpiTotalItems">0</div>
-        <div class="kpi-sub">مادة مسجلة في المخزن</div>
+        <div class="kpi-sub">مادة نشطة بالمخزن</div>
       </div>
       <div class="kpi-card success">
-        <div class="kpi-label">إجمالي الرصيد المتوفر</div>
+        <div class="kpi-label">إجمالي الرصيد</div>
         <div class="kpi-value" id="kpiTotalQty">0</div>
         <div class="kpi-sub">مجموع الوحدات الحالية</div>
       </div>
       <div class="kpi-card danger">
-        <div class="kpi-label">نواقص وحالات حرجة</div>
+        <div class="kpi-label">النواقص والحرج</div>
         <div class="kpi-value" id="kpiLowItems">0</div>
-        <div class="kpi-sub">أقل من الحد الأدنى أو منتهية</div>
+        <div class="kpi-sub">أقل من الحد أو نافد</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">إجمالي الحركات المسجلة</div>
+        <div class="kpi-label">إجمالي الحركات</div>
         <div class="kpi-value" id="kpiTotalMovements">0</div>
         <div class="kpi-sub" id="kpiShiftSplit">صباحي: 0 | مسائي: 0</div>
       </div>
@@ -943,12 +1036,12 @@
     <section id="section-inventory" class="tab-section">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">⚡ تنفيذ حركة مباشرة (سحب / إضافة فورية)</div>
-          <span style="font-size:12px;color:var(--muted);font-weight:700;">تنفيذ مباشر لأي موظف دون انتظار موافقة</span>
+          <div class="panel-title">⚡ حركة مباشرة (سحب / إضافة)</div>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">تنفيذ فوري بدون قيود موافقة</span>
         </div>
         <form id="movementForm" class="form-grid">
           <div class="field">
-            <label for="movItemSelect">البند / المادة</label>
+            <label for="movItemSelect">المادة</label>
             <select id="movItemSelect" class="select" required>
               <option value="">اختر مادة...</option>
             </select>
@@ -965,7 +1058,7 @@
             <input type="number" id="movQty" class="input" step="any" min="0.01" placeholder="0" required />
           </div>
           <div class="field">
-            <label for="movEmployee">اسم الموظف / المستلم</label>
+            <label for="movEmployee">اسم الموظف</label>
             <input type="text" id="movEmployee" class="input" placeholder="اكتب الاسم" required />
           </div>
           <div class="field">
@@ -976,8 +1069,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="movNote">ملاحظة (اختياري)</label>
-            <input type="text" id="movNote" class="input" placeholder="ملاحظة مختصرة" />
+            <label for="movNote">ملاحظة</label>
+            <input type="text" id="movNote" class="input" placeholder="اختياري" />
           </div>
           <div class="field">
             <button type="submit" class="btn btn-primary" style="width:100%;">تنفيذ الحركة الآن</button>
@@ -988,19 +1081,19 @@
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title">📦 جدول المخزن الحالي</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <input type="text" id="searchInventoryInput" class="input" style="width:220px;" placeholder="بحث باسم المادة أو الفئة..." />
-            <select id="filterStatusSelect" class="select" style="width:165px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:420px;" class="no-print">
+            <input type="text" id="searchInventoryInput" class="input" style="flex:1 1 170px;" placeholder="بحث بالمادة أو الفئة..." />
+            <select id="filterStatusSelect" class="select" style="flex:1 1 140px;">
               <option value="all">كل الحالات</option>
-              <option value="ok">متوفر طبيعي</option>
-              <option value="low">منخفض / قارب على النفاد</option>
+              <option value="ok">متوفر</option>
+              <option value="low">منخفض</option>
               <option value="out">نافد (0)</option>
             </select>
           </div>
         </div>
 
         <div class="table-wrap">
-          <table>
+          <table class="responsive-table">
             <thead>
               <tr>
                 <th>#</th>
@@ -1023,23 +1116,18 @@
     <section id="section-stocktake" class="tab-section" style="display:none;">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">📋 مطابقة الجرد الفعلي وحفظ لقطة جرد</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <button class="btn btn-gold btn-sm" id="saveStocktakeBtn">حفظ جرد الفترة الحالية</button>
-          </div>
+          <div class="panel-title">📋 مطابقة الجرد الفعلي</div>
+          <button class="btn btn-gold btn-sm no-print" id="saveStocktakeBtn">حفظ لقطة الجرد</button>
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-          أدخل الكمية الفعلية الملموسة لكل مادة لمقارنتها بالرصيد الدفتري في النظام واحتساب الفارق فوراً.
-        </p>
         <div class="table-wrap">
-          <table>
+          <table class="responsive-table">
             <thead>
               <tr>
                 <th>المادة</th>
                 <th>الوحدة</th>
                 <th>الرصيد بالنظام</th>
                 <th>الكمية الفعلية</th>
-                <th>الفارق (فعلي - نظام)</th>
+                <th>الفارق</th>
               </tr>
             </thead>
             <tbody id="stocktakeTableBody"></tbody>
@@ -1049,7 +1137,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">🗂️ سجل لقطات الجرد المحفوظة</div>
+          <div class="panel-title">🗂️ سجل لقطات الجرد</div>
         </div>
         <div id="savedStocktakesList"></div>
       </div>
@@ -1059,23 +1147,23 @@
     <section id="section-logs" class="tab-section" style="display:none;">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">🕒 سجل الحركات التفصيلي</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-            <select id="logTypeFilter" class="select" style="width:150px;">
+          <div class="panel-title">🕒 سجل الحركات</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:520px;" class="no-print">
+            <select id="logTypeFilter" class="select" style="flex:1 1 120px;">
               <option value="all">كل الحركات</option>
               <option value="in">إضافة (+)</option>
               <option value="out">سحب (-)</option>
             </select>
-            <select id="logShiftFilter" class="select" style="width:140px;">
+            <select id="logShiftFilter" class="select" style="flex:1 1 120px;">
               <option value="all">كل الشفتات</option>
               <option value="صباحي">صباحي</option>
               <option value="مسائي">مسائي</option>
             </select>
-            <input type="text" id="logSearchInput" class="input" style="width:200px;" placeholder="بحث بالموظف أو المادة..." />
+            <input type="text" id="logSearchInput" class="input" style="flex:1 1 160px;" placeholder="بحث بالموظف أو المادة..." />
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="responsive-table">
             <thead>
               <tr>
                 <th>التاريخ والوقت</th>
@@ -1114,7 +1202,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">🌓 مقارنة حركة الشفتات (الصباحي مقابل المسائي)</div>
+          <div class="panel-title">🌓 مقارنة الشفتات (الصباحي / المسائي)</div>
         </div>
         <div id="shiftAnalyticsBox"></div>
       </div>
@@ -1122,11 +1210,11 @@
 
     <!-- TAB 5: ADMIN & ITEM MANAGEMENT -->
     <section id="section-admin" class="tab-section" style="display:none;">
-      <div id="adminLockedBox" class="panel" style="text-align:center;padding:34px 20px;">
-        <div style="font-size:36px;margin-bottom:8px;">🔐</div>
-        <h3 style="font-size:18px;font-weight:900;color:var(--crimson);margin-bottom:6px;">إدارة البنود وإعدادات المدير محمية برمز PIN</h3>
-        <p style="font-size:13px;color:var(--muted);max-width:420px;margin:0 auto 16px;">
-          قم بفتح وضع الإدارة لإضافة بنود جديدة، تعديل الحدود، نقل بنود إلى السلة، تغيير رمز PIN، أو إدارة النسخ الاحتياطي وتصفير النظام.
+      <div id="adminLockedBox" class="panel" style="text-align:center;padding:28px 16px;">
+        <div style="font-size:32px;margin-bottom:8px;">🔐</div>
+        <h3 style="font-size:16.5px;font-weight:900;color:var(--crimson);margin-bottom:6px;">إدارة البنود وإعدادات المدير محمية برمز PIN</h3>
+        <p style="font-size:12.5px;color:var(--muted);max-width:400px;margin:0 auto 14px;">
+          افتح وضع الإدارة لإضافة بنود جديدة، نقل مواد للسلة، تغيير رمز PIN، أو إدارة النسخ الاحتياطي.
         </p>
         <button class="btn btn-primary" id="unlockAdminBtn">إدخال رمز PIN لفتح الإدارة</button>
       </div>
@@ -1134,28 +1222,28 @@
       <div id="adminUnlockedBox" style="display:none;">
         <div class="panel">
           <div class="panel-head">
-            <div class="panel-title">➕ إضافة بند جديد إلى المخزن</div>
-            <button class="btn btn-outline btn-sm" id="lockAdminBtn">قفل وضع الإدارة</button>
+            <div class="panel-title">➕ إضافة بند جديد</div>
+            <button class="btn btn-outline btn-sm" id="lockAdminBtn">قفل الإدارة</button>
           </div>
           <form id="addItemForm" class="form-grid">
             <div class="field">
               <label for="newItemName">اسم المادة</label>
-              <input type="text" id="newItemName" class="input" placeholder="مثال: بن محمص وسط" required />
+              <input type="text" id="newItemName" class="input" placeholder="مثال: اسبرسو" required />
             </div>
             <div class="field">
               <label for="newItemCategory">الفئة</label>
-              <input type="text" id="newItemCategory" class="input" placeholder="مثال: قهوة / تغليف" />
+              <input type="text" id="newItemCategory" class="input" placeholder="مثال: قهوة" />
             </div>
             <div class="field">
               <label for="newItemUnit">الوحدة</label>
-              <input type="text" id="newItemUnit" class="input" placeholder="كغم / كرتون / قطعة" required />
+              <input type="text" id="newItemUnit" class="input" placeholder="كغم / كرتون" required />
             </div>
             <div class="field">
               <label for="newItemQty">الرصيد الافتتاحي</label>
               <input type="number" id="newItemQty" class="input" step="any" min="0" value="0" required />
             </div>
             <div class="field">
-              <label for="newItemMin">الحد الأدنى للتنبيه</label>
+              <label for="newItemMin">الحد الأدنى</label>
               <input type="number" id="newItemMin" class="input" step="any" min="0" value="0" required />
             </div>
             <div class="field">
@@ -1167,41 +1255,41 @@
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-title">🔑 تغيير رمز PIN الخاص بالمدير</div>
+              <div class="panel-title">🔑 تغيير رمز PIN</div>
             </div>
             <form id="changePinForm" class="form-grid">
               <div class="field">
-                <label for="newPinInput">الرمز الجديد (4 أرقام أو أكثر)</label>
-                <input type="password" id="newPinInput" class="input" minlength="4" placeholder="أدخل الرمز الجديد" required />
+                <label for="newPinInput">الرمز الجديد</label>
+                <input type="password" id="newPinInput" class="input" minlength="4" placeholder="4 أرقام أو أكثر" required />
               </div>
               <div class="field">
-                <label for="confirmPinInput">تأكيد الرمز الجديد</label>
-                <input type="password" id="confirmPinInput" class="input" minlength="4" placeholder="أعد إدخال الرمز" required />
+                <label for="confirmPinInput">تأكيد الرمز</label>
+                <input type="password" id="confirmPinInput" class="input" minlength="4" placeholder="أعد الإدخال" required />
               </div>
               <div class="field">
-                <button type="submit" class="btn btn-gold" style="width:100%;">حفظ الرمز الجديد</button>
+                <button type="submit" class="btn btn-gold" style="width:100%;">حفظ الرمز</button>
               </div>
             </form>
           </div>
 
           <div class="panel">
             <div class="panel-head">
-              <div class="panel-title">💾 النسخ الاحتياطي وتصفير البيانات</div>
+              <div class="panel-title">💾 النسخ الاحتياطي وتصفير النظام</div>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" id="exportJsonBtn">تصدير نسخة JSON</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="exportJsonBtn">تصدير JSON</button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                استيراد نسخة JSON
+                استيراد JSON
                 <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
               </label>
-              <button class="btn btn-danger btn-sm" id="resetSystemBtn">تصفير النظام بالكامل (0)</button>
+              <button class="btn btn-danger btn-sm" id="resetSystemBtn">تصفير الكل (0)</button>
             </div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <div class="panel-title">🗑️ سلة البنود المحذوفة (استرجاع أو حذف نهائي)</div>
+            <div class="panel-title">🗑️ سلة البنود المحذوفة</div>
           </div>
           <div id="trashListBox"></div>
         </div>
@@ -1256,18 +1344,12 @@
 
     function loadState() {
       try {
-        const rawItems = localStorage.getItem(STORAGE_KEYS.items);
-        const rawTrash = localStorage.getItem(STORAGE_KEYS.trash);
-        const rawLogs = localStorage.getItem(STORAGE_KEYS.logs);
-        const rawStocktakes = localStorage.getItem(STORAGE_KEYS.stocktakes);
-        const rawPin = localStorage.getItem(STORAGE_KEYS.pin);
-
-        state.items = rawItems ? JSON.parse(rawItems) : [];
-        state.trash = rawTrash ? JSON.parse(rawTrash) : [];
-        state.logs = rawLogs ? JSON.parse(rawLogs) : [];
-        state.stocktakes = rawStocktakes ? JSON.parse(rawStocktakes) : [];
-        state.pin = rawPin || DEFAULT_PIN;
-      } catch (e) {
+        state.items = JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || '[]');
+        state.trash = JSON.parse(localStorage.getItem(STORAGE_KEYS.trash) || '[]');
+        state.logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]');
+        state.stocktakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.stocktakes) || '[]');
+        state.pin = localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN;
+      } catch {
         state.items = [];
         state.trash = [];
         state.logs = [];
@@ -1290,11 +1372,7 @@
       el.className = `toast ${type}`.trim();
       el.textContent = message;
       wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 220);
-      }, 2800);
+      setTimeout(() => el.remove(), 2700);
     }
 
     function formatNum(n) {
@@ -1310,7 +1388,6 @@
       return { code: 'ok', label: 'متوفر', cls: 'tag-ok' };
     }
 
-    // Drawer & Tabs
     const sideDrawer = document.getElementById('sideDrawer');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
 
@@ -1354,7 +1431,6 @@
       });
     });
 
-    // Admin PIN Modal
     const pinModal = document.getElementById('pinModal');
     const pinModalInput = document.getElementById('pinModalInput');
 
@@ -1392,19 +1468,18 @@
     document.getElementById('lockAdminBtn').addEventListener('click', () => {
       state.adminUnlocked = false;
       renderAdmin();
-      showToast('تم قفل وضع الإدارة');
+      showToast('تم قفل الإدارة');
     });
 
     document.getElementById('pinVerifyForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const entered = pinModalInput.value.trim();
-      if (entered === state.pin) {
+      if (pinModalInput.value.trim() === state.pin) {
         state.adminUnlocked = true;
         const cb = state.pendingAdminAction;
         pinModal.classList.remove('open');
         state.pendingAdminAction = null;
         renderAdmin();
-        showToast('تم فتح وضع الإدارة', 'success');
+        showToast('تم فتح الإدارة', 'success');
         if (typeof cb === 'function') cb();
       } else {
         showToast('رمز PIN غير صحيح', 'error');
@@ -1412,7 +1487,6 @@
       }
     });
 
-    // Add Item (Admin)
     document.getElementById('addItemForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!state.adminUnlocked) return;
@@ -1457,10 +1531,9 @@
       document.getElementById('newItemQty').value = '0';
       document.getElementById('newItemMin').value = '0';
       renderAll();
-      showToast(`تمت إضافة "${name}" إلى المخزن`, 'success');
+      showToast(`تمت إضافة "${name}"`, 'success');
     });
 
-    // Direct Movement (No approval needed)
     document.getElementById('movementForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const itemId = document.getElementById('movItemSelect').value;
@@ -1472,27 +1545,25 @@
 
       const item = state.items.find(i => i.id === itemId);
       if (!item) {
-        showToast('يرجى اختيار مادة أولاً', 'error');
+        showToast('اختر مادة أولاً', 'error');
         return;
       }
       if (!qty || qty <= 0) {
-        showToast('أدخل كمية صحيحة أكبر من صفر', 'error');
+        showToast('أدخل كمية صحيحة', 'error');
         return;
       }
       if (!employee) {
-        showToast('يرجى إدخال اسم الموظف', 'error');
+        showToast('أدخل اسم الموظف', 'error');
         return;
       }
 
       const currentQty = Number(item.qty) || 0;
       if (type === 'out' && qty > currentQty) {
-        showToast(`الرصيد المتاح (${formatNum(currentQty)} ${item.unit}) لا يكفي للسحب`, 'error');
+        showToast(`الرصيد (${formatNum(currentQty)}) لا يكفي`, 'error');
         return;
       }
 
-      const nextQty = type === 'in' ? currentQty + qty : currentQty - qty;
-      item.qty = Number(nextQty.toFixed(4));
-
+      item.qty = Number((type === 'in' ? currentQty + qty : currentQty - qty).toFixed(4));
       state.logs.unshift({
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         itemId: item.id,
@@ -1511,7 +1582,7 @@
       document.getElementById('movQty').value = '';
       document.getElementById('movNote').value = '';
       renderAll();
-      showToast(type === 'in' ? `تمت إضافة ${formatNum(qty)} ${item.unit}` : `تم سحب ${formatNum(qty)} ${item.unit}`, 'success');
+      showToast(type === 'in' ? 'تمت الإضافة بنجاح' : 'تم السحب بنجاح', 'success');
     });
 
     function quickAdjust(itemId, type) {
@@ -1522,11 +1593,11 @@
       const delta = 1;
 
       if (type === 'out' && item.qty < delta) {
-        showToast('الرصيد غير كافٍ للسحب', 'error');
+        showToast('الرصيد غير كافٍ', 'error');
         return;
       }
 
-      item.qty = type === 'in' ? Number((item.qty + delta).toFixed(4)) : Number((item.qty - delta).toFixed(4));
+      item.qty = Number((type === 'in' ? item.qty + delta : item.qty - delta).toFixed(4));
       state.logs.unshift({
         id: 'log_' + Date.now(),
         itemId: item.id,
@@ -1537,7 +1608,7 @@
         balanceAfter: item.qty,
         employee: emp,
         shift,
-        note: 'تعديل سريع (+1 / -1)',
+        note: 'تعديل سريع',
         timestamp: new Date().toISOString()
       });
 
@@ -1550,7 +1621,6 @@
         const idx = state.items.findIndex(i => i.id === itemId);
         if (idx === -1) return;
         const [removed] = state.items.splice(idx, 1);
-        removed.deletedAt = new Date().toISOString();
         state.trash.unshift(removed);
         saveState();
         renderAll();
@@ -1563,7 +1633,6 @@
       const idx = state.trash.findIndex(i => i.id === itemId);
       if (idx === -1) return;
       const [restored] = state.trash.splice(idx, 1);
-      delete restored.deletedAt;
       state.items.unshift(restored);
       saveState();
       renderAll();
@@ -1575,30 +1644,27 @@
       state.trash = state.trash.filter(i => i.id !== itemId);
       saveState();
       renderAll();
-      showToast('تم الحذف النهائي من السلة');
+      showToast('تم الحذف النهائي');
     }
 
-    // Stocktake
     document.getElementById('saveStocktakeBtn').addEventListener('click', () => {
       if (!state.items.length) {
-        showToast('لا توجد مواد في المخزن لإجراء الجرد', 'error');
+        showToast('لا توجد مواد للجرد', 'error');
         return;
       }
       const rows = [];
       document.querySelectorAll('.actual-qty-input').forEach(inp => {
-        const id = inp.dataset.itemId;
-        const item = state.items.find(i => i.id === id);
+        const item = state.items.find(i => i.id === inp.dataset.itemId);
         if (!item) return;
         const systemQty = Number(item.qty) || 0;
         const actualQty = inp.value === '' ? systemQty : Math.max(0, Number(inp.value) || 0);
-        const diff = Number((actualQty - systemQty).toFixed(4));
         rows.push({
           itemId: item.id,
           itemName: item.name,
           unit: item.unit,
           systemQty,
           actualQty,
-          diff
+          diff: Number((actualQty - systemQty).toFixed(4))
         });
       });
 
@@ -1609,30 +1675,24 @@
       });
       saveState();
       renderStocktake();
-      showToast('تم حفظ لقطة الجرد بنجاح', 'success');
+      showToast('تم حفظ لقطة الجرد', 'success');
     });
 
-    // Change PIN
     document.getElementById('changePinForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!state.adminUnlocked) return;
       const p1 = document.getElementById('newPinInput').value.trim();
       const p2 = document.getElementById('confirmPinInput').value.trim();
-      if (p1.length < 4) {
-        showToast('الرمز يجب أن يكون 4 خانات أو أكثر', 'error');
-        return;
-      }
-      if (p1 !== p2) {
-        showToast('الرمزان غير متطابقين', 'error');
+      if (p1.length < 4 || p1 !== p2) {
+        showToast('تأكد من تطابق الرمز وطوله', 'error');
         return;
       }
       state.pin = p1;
       saveState();
       e.target.reset();
-      showToast('تم تحديث رمز PIN بنجاح', 'success');
+      showToast('تم تحديث رمز PIN', 'success');
     });
 
-    // Export / Import / Reset
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const payload = {
         brand: 'HAMASA',
@@ -1646,10 +1706,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hamasa-inventory-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `hamasa-inventory-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('تم تصدير النسخة الاحتياطية', 'success');
+      showToast('تم تصدير النسخة', 'success');
     });
 
     document.getElementById('importJsonInput').addEventListener('change', (e) => {
@@ -1665,9 +1725,9 @@
           state.stocktakes = Array.isArray(parsed.stocktakes) ? parsed.stocktakes : [];
           saveState();
           renderAll();
-          showToast('تم استيراد النسخة الاحتياطية بنجاح', 'success');
+          showToast('تم الاستيراد بنجاح', 'success');
         } catch {
-          showToast('ملف JSON غير صالح', 'error');
+          showToast('ملف غير صالح', 'error');
         }
       };
       reader.readAsText(file);
@@ -1676,17 +1736,16 @@
 
     document.getElementById('resetSystemBtn').addEventListener('click', () => {
       if (!state.adminUnlocked) return;
-      if (!confirm('هل أنت متأكد من تصفير جميع المواد والحركات والجرد والسلة إلى الصفر؟')) return;
+      if (!confirm('تصفير جميع البيانات إلى الصفر؟')) return;
       state.items = [];
       state.trash = [];
       state.logs = [];
       state.stocktakes = [];
       saveState();
       renderAll();
-      showToast('تم تصفير النظام بالكامل إلى الصفر');
+      showToast('تم التصفير إلى الصفر');
     });
 
-    // Renderers
     function renderKPIs() {
       const totalItems = state.items.length;
       const totalQty = state.items.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
@@ -1737,12 +1796,12 @@
       const tbody = document.getElementById('inventoryTableBody');
       if (!filtered.length) {
         tbody.innerHTML = `
-          <tr>
-            <td colspan="8">
+          <tr class="empty-row">
+            <td colspan="8" class="empty-cell">
               <div class="empty-state">
                 <div class="empty-icon">📦</div>
-                <h4>لا توجد مواد معروضة حالياً</h4>
-                <p>يبدأ النظام من الصفر. أضف بنودك من قسم «إدارة البنود والمدير» لتظهر هنا وتتمكن من تسجيل السحب والإضافة.</p>
+                <h4>لا توجد مواد حالياً</h4>
+                <p>أضف بنودك من قسم «إدارة البنود» لتظهر هنا.</p>
               </div>
             </td>
           </tr>`;
@@ -1753,18 +1812,18 @@
         const st = getItemStatus(item);
         return `
           <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${item.name}</strong></td>
-            <td>${item.category || 'عام'}</td>
-            <td>${item.unit}</td>
-            <td><strong>${formatNum(item.qty)}</strong></td>
-            <td>${formatNum(item.minQty)}</td>
-            <td><span class="status-tag ${st.cls}">${st.label}</span></td>
-            <td class="no-print">
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'in')" title="إضافة 1">+</button>
-                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'out')" title="سحب 1">-</button>
-                <button class="btn btn-danger btn-sm" onclick="moveItemToTrash('${item.id}')" title="نقل إلى السلة">🗑️</button>
+            <td data-label="#">${idx + 1}</td>
+            <td data-label="المادة"><strong>${item.name}</strong></td>
+            <td data-label="الفئة">${item.category || 'عام'}</td>
+            <td data-label="الوحدة">${item.unit}</td>
+            <td data-label="الرصيد الحالي"><strong>${formatNum(item.qty)}</strong></td>
+            <td data-label="الحد الأدنى">${formatNum(item.minQty)}</td>
+            <td data-label="الحالة"><span class="status-tag ${st.cls}">${st.label}</span></td>
+            <td data-label="إجراء سريع" class="no-print">
+              <div style="display:flex;gap:5px;">
+                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'in')">+</button>
+                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'out')">-</button>
+                <button class="btn btn-danger btn-sm" onclick="moveItemToTrash('${item.id}')">🗑️</button>
               </div>
             </td>
           </tr>`;
@@ -1775,12 +1834,12 @@
       const tbody = document.getElementById('stocktakeTableBody');
       if (!state.items.length) {
         tbody.innerHTML = `
-          <tr>
-            <td colspan="5">
+          <tr class="empty-row">
+            <td colspan="5" class="empty-cell">
               <div class="empty-state">
                 <div class="empty-icon">📋</div>
                 <h4>لا توجد مواد للجرد</h4>
-                <p>أضف مواد أولاً ليظهر جدول الجرد ومقارنة الرصيد الفعلي بالنظامي.</p>
+                <p>أضف مواد أولاً لإجراء الجرد.</p>
               </div>
             </td>
           </tr>`;
@@ -1789,23 +1848,23 @@
           const sysQty = Number(item.qty) || 0;
           return `
             <tr>
-              <td><strong>${item.name}</strong></td>
-              <td>${item.unit}</td>
-              <td>${formatNum(sysQty)}</td>
-              <td>
+              <td data-label="المادة"><strong>${item.name}</strong></td>
+              <td data-label="الوحدة">${item.unit}</td>
+              <td data-label="الرصيد بالنظام">${formatNum(sysQty)}</td>
+              <td data-label="الكمية الفعلية">
                 <input type="number" step="any" min="0" class="input actual-qty-input"
                   data-item-id="${item.id}" data-sys-qty="${sysQty}"
-                  placeholder="${formatNum(sysQty)}" style="width:120px;"
+                  placeholder="${formatNum(sysQty)}" style="width:110px;"
                   oninput="updateRowDiff(this)" />
               </td>
-              <td class="row-diff-cell" style="font-weight:800;">0</td>
+              <td data-label="الفارق" class="row-diff-cell" style="font-weight:800;">0</td>
             </tr>`;
         }).join('');
       }
 
       const savedBox = document.getElementById('savedStocktakesList');
       if (!state.stocktakes.length) {
-        savedBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><h4>لا توجد لقطات جرد محفوظة</h4><p>عند حفظ جرد الفترة سيظهر ملخص الفروقات هنا.</p></div>`;
+        savedBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><h4>لا توجد لقطات جرد محفوظة</h4></div>`;
         return;
       }
 
@@ -1813,13 +1872,13 @@
         const dt = new Date(st.timestamp).toLocaleString('ar-IQ');
         const totalDiffs = st.rows.filter(r => r.diff !== 0).length;
         return `
-          <div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px;background:var(--surface-alt);">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <strong>📅 جرد بتاريخ: ${dt}</strong>
-              <span class="status-tag ${totalDiffs ? 'tag-low' : 'tag-ok'}">${totalDiffs ? `فروقات في ${totalDiffs} مادة` : 'مطابق بالكامل'}</span>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:11px 13px;margin-bottom:8px;background:var(--surface-alt);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:12.5px;">📅 ${dt}</strong>
+              <span class="status-tag ${totalDiffs ? 'tag-low' : 'tag-ok'}">${totalDiffs ? `فروقات: ${totalDiffs}` : 'مطابق'}</span>
             </div>
-            <div style="font-size:12.5px;color:var(--muted);">
-              ${st.rows.map(r => `${r.itemName}: نظامي ${formatNum(r.systemQty)} / فعلي ${formatNum(r.actualQty)} (فارق ${r.diff > 0 ? '+' : ''}${formatNum(r.diff)})`).join(' • ')}
+            <div style="font-size:12px;color:var(--muted);">
+              ${st.rows.map(r => `${r.itemName}: نظامي ${formatNum(r.systemQty)} / فعلي ${formatNum(r.actualQty)} (${r.diff > 0 ? '+' : ''}${formatNum(r.diff)})`).join(' • ')}
             </div>
           </div>`;
       }).join('');
@@ -1849,12 +1908,11 @@
       const tbody = document.getElementById('logsTableBody');
       if (!filtered.length) {
         tbody.innerHTML = `
-          <tr>
-            <td colspan="8">
+          <tr class="empty-row">
+            <td colspan="8" class="empty-cell">
               <div class="empty-state">
                 <div class="empty-icon">🕒</div>
                 <h4>لا توجد حركات مسجلة</h4>
-                <p>كل عملية سحب أو إضافة ستُوثّق تلقائياً هنا مع التاريخ والموظف والشفت.</p>
               </div>
             </td>
           </tr>`;
@@ -1866,14 +1924,14 @@
         const isIn = l.type === 'in';
         return `
           <tr>
-            <td>${dt}</td>
-            <td><span class="status-tag ${isIn ? 'tag-in' : 'tag-outflow'}">${isIn ? 'إضافة (+)' : 'سحب (-)'}</span></td>
-            <td><strong>${l.itemName}</strong></td>
-            <td>${formatNum(l.qty)} ${l.unit || ''}</td>
-            <td>${formatNum(l.balanceAfter)}</td>
-            <td>${l.employee}</td>
-            <td><span class="status-tag tag-shift">${l.shift}</span></td>
-            <td>${l.note || '—'}</td>
+            <td data-label="التاريخ">${dt}</td>
+            <td data-label="النوع"><span class="status-tag ${isIn ? 'tag-in' : 'tag-outflow'}">${isIn ? 'إضافة (+)' : 'سحب (-)'}</span></td>
+            <td data-label="المادة"><strong>${l.itemName}</strong></td>
+            <td data-label="الكمية">${formatNum(l.qty)} ${l.unit || ''}</td>
+            <td data-label="الرصيد بعد">${formatNum(l.balanceAfter)}</td>
+            <td data-label="الموظف">${l.employee}</td>
+            <td data-label="الشفت"><span class="status-tag tag-shift">${l.shift}</span></td>
+            <td data-label="ملاحظة">${l.note || '—'}</td>
           </tr>`;
       }).join('');
     }
@@ -1886,15 +1944,15 @@
 
       const shortBox = document.getElementById('shortagesList');
       if (!shortages.length) {
-        shortBox.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><h4>لا توجد نواقص حالياً</h4><p>جميع المواد إما متوفرة فوق الحد الأدنى أو لم تُضف مواد بعد.</p></div>`;
+        shortBox.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><h4>لا توجد نواقص حالياً</h4></div>`;
       } else {
         shortBox.innerHTML = shortages.map(i => {
           const st = getItemStatus(i);
           return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;">
               <div>
                 <strong>${i.name}</strong>
-                <div style="font-size:12px;color:var(--muted);">الحالي: ${formatNum(i.qty)} ${i.unit} | الحد الأدنى: ${formatNum(i.minQty)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">الحالي: ${formatNum(i.qty)} ${i.unit} | الحد: ${formatNum(i.minQty)}</div>
               </div>
               <span class="status-tag ${st.cls}">${st.label}</span>
             </div>`;
@@ -1909,20 +1967,15 @@
       const sortedCons = Object.entries(consumptionMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const barsBox = document.getElementById('topConsumedBars');
       if (!sortedCons.length) {
-        barsBox.innerHTML = `<div class="empty-state"><div class="empty-icon">📉</div><h4>لا توجد بيانات سحب بعد</h4><p>سيظهر ترتيب المواد الأكثر سحباً بمجرد تسجيل عمليات سحب.</p></div>`;
+        barsBox.innerHTML = `<div class="empty-state"><div class="empty-icon">📉</div><h4>لا توجد بيانات سحب بعد</h4></div>`;
       } else {
         const maxVal = sortedCons[0][1] || 1;
         barsBox.innerHTML = sortedCons.map(([name, val]) => {
           const pct = Math.max(8, Math.round((val / maxVal) * 100));
           return `
             <div class="bar-row">
-              <div class="bar-meta">
-                <span>${name}</span>
-                <span>${formatNum(val)}</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${pct}%;"></div>
-              </div>
+              <div class="bar-meta"><span>${name}</span><span>${formatNum(val)}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
             </div>`;
         }).join('');
       }
@@ -1934,13 +1987,13 @@
 
       document.getElementById('shiftAnalyticsBox').innerHTML = `
         <div class="grid-2">
-          <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
-            <strong style="color:var(--crimson);">☀️ الشفت الصباحي</strong>
-            <div style="font-size:13px;margin-top:6px;">عدد الحركات: <strong>${morningLogs.length}</strong> | إجمالي المسحوب: <strong>${formatNum(morningOut)}</strong></div>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
+            <strong style="color:var(--crimson);">☀️ الصباحي</strong>
+            <div style="font-size:12.5px;margin-top:4px;">حركات: <strong>${morningLogs.length}</strong> | مسحوب: <strong>${formatNum(morningOut)}</strong></div>
           </div>
-          <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
-            <strong style="color:var(--crimson);">🌙 الشفت المسائي</strong>
-            <div style="font-size:13px;margin-top:6px;">عدد الحركات: <strong>${eveningLogs.length}</strong> | إجمالي المسحوب: <strong>${formatNum(eveningOut)}</strong></div>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
+            <strong style="color:var(--crimson);">🌙 المسائي</strong>
+            <div style="font-size:12.5px;margin-top:4px;">حركات: <strong>${eveningLogs.length}</strong> | مسحوب: <strong>${formatNum(eveningOut)}</strong></div>
           </div>
         </div>`;
     }
@@ -1951,30 +2004,30 @@
       const unlockedBox = document.getElementById('adminUnlockedBox');
 
       if (state.adminUnlocked) {
-        badge.textContent = '🔓 وضع الإدارة: مفتوح';
+        badge.textContent = '🔓 الإدارة: مفتوحة';
         lockedBox.style.display = 'none';
         unlockedBox.style.display = 'block';
       } else {
-        badge.textContent = '🔒 وضع الإدارة: مقفل';
+        badge.textContent = '🔒 الإدارة: مقفلة';
         lockedBox.style.display = 'block';
         unlockedBox.style.display = 'none';
       }
 
       const trashBox = document.getElementById('trashListBox');
       if (!state.trash.length) {
-        trashBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗑️</div><h4>السلة فارغة</h4><p>البنود التي يتم حذفها تظهر هنا لإمكانية استرجاعها أو حذفها نهائياً.</p></div>`;
+        trashBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗑️</div><h4>السلة فارغة</h4></div>`;
         return;
       }
 
       trashBox.innerHTML = state.trash.map(t => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;">
           <div>
             <strong>${t.name}</strong>
-            <span style="font-size:12px;color:var(--muted);"> — الرصيد: ${formatNum(t.qty)} ${t.unit}</span>
+            <span style="font-size:12px;color:var(--muted);"> (${formatNum(t.qty)} ${t.unit})</span>
           </div>
           <div style="display:flex;gap:6px;">
             <button class="btn btn-success btn-sm" onclick="restoreFromTrash('${t.id}')">استرجاع</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteForever('${t.id}')">حذف نهائي</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteForever('${t.id}')">حذف</button>
           </div>
         </div>`).join('');
     }
