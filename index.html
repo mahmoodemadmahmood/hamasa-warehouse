@@ -1226,4 +1226,844 @@
         <label for="confirmMovNote">ملاحظة (اختياري)</label>
         <input type="text" id="confirmMovNote" class="input" placeholder="اكتب ملاحظة إذا وجدت..." />
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelConfirmMovBtn">إلغاء</button>
+        <button type="button" class="btn btn-primary btn-sm" id="approveConfirmMovBtn">تأكيد التنفيذ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔐 التحقق من رمز المدير (PIN)</h3>
+        <button class="drawer-close" style="color:var(--ink);border-color:var(--border);" id="closePinModalBtn">✕</button>
+      </div>
+      <form id="pinVerifyForm">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="pinModalInput">أدخل رمز PIN</label>
+          <input type="password" id="pinModalInput" class="input" placeholder="••••" autocomplete="off" required />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelPinModalBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">تأكيد الدخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const DB_URL = 'https://cafe-warehouse-app-default-rtdb.firebaseio.com';
+    const DB_ROOT = `${DB_URL}/hamasa_inventory`;
+
+    const STORAGE_KEYS = {
+      items: 'hamasa_wh_items_v1',
+      trash: 'hamasa_wh_trash_v1',
+      logs: 'hamasa_wh_logs_v1',
+      stocktakes: 'hamasa_wh_stocktakes_v1',
+      pin: 'hamasa_wh_pin_v1'
+    };
+
+    const DEFAULT_PIN = '1960';
+
+    let state = {
+      items: [],
+      trash: [],
+      logs: [],
+      stocktakes: [],
+      pin: DEFAULT_PIN,
+      adminUnlocked: false,
+      pendingAdminAction: null,
+      pendingMovement: null,
+      activeTab: 'inventory',
+      cloudConnected: false
+    };
+
+    function setSyncBadge(text, ok = true) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.borderColor = ok ? 'rgba(229, 173, 75, 0.55)' : 'rgba(252, 165, 165, 0.75)';
+    }
+
+    function loadLocalState() {
+      try {
+        state.items = JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || '[]');
+        state.trash = JSON.parse(localStorage.getItem(STORAGE_KEYS.trash) || '[]');
+        state.logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]');
+        state.stocktakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.stocktakes) || '[]');
+        state.pin = String(localStorage.getItem(STORAGE_KEYS.pin) || DEFAULT_PIN).trim();
+      } catch {
+        state.items = [];
+        state.trash = [];
+        state.logs = [];
+        state.stocktakes = [];
+        state.pin = DEFAULT_PIN;
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(state.items));
+      localStorage.setItem(STORAGE_KEYS.trash, JSON.stringify(state.trash));
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(state.logs));
+      localStorage.setItem(STORAGE_KEYS.stocktakes, JSON.stringify(state.stocktakes));
+      localStorage.setItem(STORAGE_KEYS.pin, String(state.pin).trim());
+    }
+
+    async function pushToCloud() {
+      saveLocalState();
+      try {
+        const payload = {
+          items: state.items,
+          trash: state.trash,
+          logs: state.logs,
+          stocktakes: state.stocktakes,
+          pin: String(state.pin).trim(),
+          updatedAt: new Date().toISOString()
+        };
+        const res = await fetch(`${DB_ROOT}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Cloud write failed');
+        state.cloudConnected = true;
+        setSyncBadge('☁️ متصل ومتزامن', true);
+      } catch {
+        state.cloudConnected = false;
+        setSyncBadge('📴 حفظ محلي مؤقت', false);
+      }
+    }
+
+    async function syncFromCloud() {
+      try {
+        const res = await fetch(`${DB_ROOT}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Cloud read failed');
+        const data = await res.json();
+
+        if (data && typeof data === 'object') {
+          state.items = Array.isArray(data.items) ? data.items : [];
+          state.trash = Array.isArray(data.trash) ? data.trash : [];
+          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          state.stocktakes = Array.isArray(data.stocktakes) ? data.stocktakes : [];
+          state.pin = data.pin ? String(data.pin).trim() : DEFAULT_PIN;
+          saveLocalState();
+        } else {
+          await pushToCloud();
+        }
+        state.cloudConnected = true;
+        setSyncBadge('☁️ متصل ومتزامن', true);
+        renderAll();
+      } catch {
+        state.cloudConnected = false;
+        setSyncBadge('📴 وضع محلي (راجع Rules)', false);
+      }
+    }
+
+    function showToast(message, type = '') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`.trim();
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    function formatNum(n) {
+      const num = Number(n) || 0;
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function getItemStatus(item) {
+      const qty = Number(item.qty) || 0;
+      const min = Number(item.minQty) || 0;
+      if (qty <= 0) return { code: 'out', label: 'نافد', cls: 'tag-out' };
+      if (min > 0 && qty <= min) return { code: 'low', label: 'منخفض', cls: 'tag-low' };
+      return { code: 'ok', label: 'متوفر', cls: 'tag-ok' };
+    }
+
+    const sideDrawer = document.getElementById('sideDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+    function openDrawer() {
+      sideDrawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.style.display = sec.id === `section-${tabName}` ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-item-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      closeDrawer();
+      renderAll();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.dataset.tab));
+    });
+
+    document.getElementById('quickAddItemBtn').addEventListener('click', () => {
+      requireAdmin(() => {
+        switchTab('admin');
+        setTimeout(() => document.getElementById('newItemName')?.focus(), 120);
+      });
+    });
+
+    const pinModal = document.getElementById('pinModal');
+    const pinModalInput = document.getElementById('pinModalInput');
+
+    function requireAdmin(callback) {
+      if (state.adminUnlocked) {
+        callback();
+        return;
+      }
+      state.pendingAdminAction = callback;
+      pinModalInput.value = '';
+      pinModal.classList.add('open');
+      setTimeout(() => pinModalInput.focus(), 80);
+    }
+
+    function closePinModal() {
+      pinModal.classList.remove('open');
+      state.pendingAdminAction = null;
+    }
+
+    document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
+    document.getElementById('cancelPinModalBtn').addEventListener('click', closePinModal);
+
+    document.getElementById('topAdminBtn').addEventListener('click', () => {
+      if (state.adminUnlocked) {
+        switchTab('admin');
+      } else {
+        requireAdmin(() => switchTab('admin'));
+      }
+    });
+
+    document.getElementById('unlockAdminBtn').addEventListener('click', () => {
+      requireAdmin(() => renderAll());
+    });
+
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      state.adminUnlocked = false;
+      renderAll();
+      showToast('تم قفل الإدارة');
+    });
+
+    document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await syncFromCloud();
+      const enteredPin = pinModalInput.value.trim();
+      if (enteredPin === String(state.pin).trim()) {
+        state.adminUnlocked = true;
+        const cb = state.pendingAdminAction;
+        pinModal.classList.remove('open');
+        state.pendingAdminAction = null;
+        renderAll();
+        showToast('تم فتح الإدارة', 'success');
+        if (typeof cb === 'function') cb();
+      } else {
+        showToast('رمز PIN غير صحيح', 'error');
+        pinModalInput.select();
+      }
+    });
+
+    // Confirm Movement Modal
+    const confirmMovModal = document.getElementById('confirmMovModal');
+    const confirmMovSummary = document.getElementById('confirmMovSummary');
+    const confirmMovNote = document.getElementById('confirmMovNote');
+
+    function closeConfirmMovModal() {
+      confirmMovModal.classList.remove('open');
+      state.pendingMovement = null;
+    }
+
+    document.getElementById('closeConfirmMovBtn').addEventListener('click', closeConfirmMovModal);
+    document.getElementById('cancelConfirmMovBtn').addEventListener('click', closeConfirmMovModal);
+
+    function requestMovementConfirm(itemId, type) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const emp = document.getElementById('actorEmployeeInput').value.trim();
+      if (!emp) {
+        showToast('اكتب اسم الموظف أولاً', 'error');
+        document.getElementById('actorEmployeeInput')?.focus();
+        return;
+      }
+
+      const inputEl = document.getElementById(`quickQty_${itemId}`);
+      const delta = Number(inputEl?.value);
+      if (!delta || delta <= 0) {
+        showToast('أدخل رقماً أكبر من صفر في خانة الكمية', 'error');
+        inputEl?.focus();
+        return;
+      }
+
+      const currentQty = Number(item.qty) || 0;
+      if (type === 'out' && delta > currentQty) {
+        showToast(`الرصيد المتاح (${formatNum(currentQty)}) لا يكفي للسحب`, 'error');
+        return;
+      }
+
+      const shift = document.getElementById('actorShiftSelect').value || 'صباحي';
+      const nextQty = Number((type === 'in' ? currentQty + delta : currentQty - delta).toFixed(4));
+
+      state.pendingMovement = {
+        itemId: item.id,
+        type,
+        delta,
+        nextQty,
+        emp,
+        shift,
+        inputId: `quickQty_${itemId}`
+      };
+
+      document.getElementById('confirmMovTitle').textContent =
+        type === 'in' ? 'تأكيد إضافة للمخزن (+)' : 'تأكيد سحب من المخزن (-)';
+
+      confirmMovSummary.innerHTML = `
+        <div><strong>المادة:</strong> ${item.name} (${item.unit})</div>
+        <div><strong>نوع الحركة:</strong> ${type === 'in' ? 'إضافة (+)' : 'سحب (-)'}</div>
+        <div><strong>الكمية:</strong> ${formatNum(delta)} ${item.unit}</div>
+        <div><strong>الرصيد الحالي:</strong> ${formatNum(currentQty)} ← <strong>بعد الحركة:</strong> ${formatNum(nextQty)}</div>
+        <div><strong>الموظف / الشفت:</strong> ${emp} — ${shift}</div>
+      `;
+
+      confirmMovNote.value = '';
+      confirmMovModal.classList.add('open');
+      setTimeout(() => document.getElementById('approveConfirmMovBtn')?.focus(), 80);
+    }
+
+    document.getElementById('approveConfirmMovBtn').addEventListener('click', async () => {
+      const pm = state.pendingMovement;
+      if (!pm) return;
+      const item = state.items.find(i => i.id === pm.itemId);
+      if (!item) return;
+
+      const note = confirmMovNote.value.trim();
+      item.qty = pm.nextQty;
+
+      state.logs.unshift({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit,
+        type: pm.type,
+        qty: pm.delta,
+        balanceAfter: item.qty,
+        employee: pm.emp,
+        shift: pm.shift,
+        note,
+        timestamp: new Date().toISOString()
+      });
+
+      const inp = document.getElementById(pm.inputId);
+      if (inp) inp.value = '';
+
+      await pushToCloud();
+      closeConfirmMovModal();
+      renderAll();
+      showToast(
+        pm.type === 'in'
+          ? `تم تأكيد إضافة ${formatNum(pm.delta)} ${item.unit}`
+          : `تم تأكيد سحب ${formatNum(pm.delta)} ${item.unit}`,
+        'success'
+      );
+    });
+
+    document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminUnlocked) return;
+
+      const name = document.getElementById('newItemName').value.trim();
+      const category = document.getElementById('newItemCategory').value.trim() || 'عام';
+      const unit = document.getElementById('newItemUnit').value.trim();
+      const qty = Math.max(0, Number(document.getElementById('newItemQty').value) || 0);
+      const minQty = Math.max(0, Number(document.getElementById('newItemMin').value) || 0);
+
+      if (!name || !unit) return;
+
+      const newItem = {
+        id: 'itm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        category,
+        unit,
+        qty,
+        minQty,
+        createdAt: new Date().toISOString()
+      };
+
+      state.items.unshift(newItem);
+      if (qty > 0) {
+        state.logs.unshift({
+          id: 'log_' + Date.now(),
+          itemId: newItem.id,
+          itemName: newItem.name,
+          unit: newItem.unit,
+          type: 'in',
+          qty,
+          balanceAfter: qty,
+          employee: 'المدير',
+          shift: 'صباحي',
+          note: 'رصيد افتتاحي',
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      await pushToCloud();
+      e.target.reset();
+      document.getElementById('newItemQty').value = '0';
+      document.getElementById('newItemMin').value = '0';
+      renderAll();
+      showToast(`تمت إضافة "${name}"`, 'success');
+    });
+
+    async function moveItemToTrash(itemId) {
+      if (!state.adminUnlocked) {
+        showToast('الحذف متاح لوضع الإدارة فقط', 'error');
+        return;
+      }
+      const idx = state.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const [removed] = state.items.splice(idx, 1);
+      state.trash.unshift(removed);
+      await pushToCloud();
+      renderAll();
+      showToast(`تم نقل "${removed.name}" إلى السلة`);
+    }
+
+    async function restoreFromTrash(itemId) {
+      if (!state.adminUnlocked) return;
+      const idx = state.trash.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const [restored] = state.trash.splice(idx, 1);
+      state.items.unshift(restored);
+      await pushToCloud();
+      renderAll();
+      showToast(`تم استرجاع "${restored.name}"`, 'success');
+    }
+
+    async function deleteForever(itemId) {
+      if (!state.adminUnlocked) return;
+      state.trash = state.trash.filter(i => i.id !== itemId);
+      await pushToCloud();
+      renderAll();
+      showToast('تم الحذف النهائي');
+    }
+
+    document.getElementById('saveStocktakeBtn').addEventListener('click', async () => {
+      if (!state.items.length) {
+        showToast('لا توجد مواد للجرد', 'error');
+        return;
+      }
+      const rows = [];
+      document.querySelectorAll('.actual-qty-input').forEach(inp => {
+        const item = state.items.find(i => i.id === inp.dataset.itemId);
+        if (!item) return;
+        const systemQty = Number(item.qty) || 0;
+        const actualQty = inp.value === '' ? systemQty : Math.max(0, Number(inp.value) || 0);
+        rows.push({
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          systemQty,
+          actualQty,
+          diff: Number((actualQty - systemQty).toFixed(4))
+        });
+      });
+
+      state.stocktakes.unshift({
+        id: 'st_' + Date.now(),
+        timestamp: new Date().toISOString(),
+        rows
+      });
+      await pushToCloud();
+      renderStocktake();
+      showToast('تم حفظ لقطة الجرد', 'success');
+    });
+
+    document.getElementById('changePinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminUnlocked) return;
+      const p1 = document.getElementById('newPinInput').value.trim();
+      const p2 = document.getElementById('confirmPinInput').value.trim();
+      if (p1.length < 4 || p1 !== p2) {
+        showToast('تأكد من تطابق الرمز وطوله', 'error');
+        return;
+      }
+      state.pin = p1;
+      await pushToCloud();
+      e.target.reset();
+      showToast('تم تحديث رمز PIN على كل الأجهزة', 'success');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        brand: 'HAMASA',
+        exportedAt: new Date().toISOString(),
+        items: state.items,
+        trash: state.trash,
+        logs: state.logs,
+        stocktakes: state.stocktakes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hamasa-inventory-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة', 'success');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !state.adminUnlocked) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state.items = Array.isArray(parsed.items) ? parsed.items : [];
+          state.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
+          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          state.stocktakes = Array.isArray(parsed.stocktakes) ? parsed.stocktakes : [];
+          await pushToCloud();
+          renderAll();
+          showToast('تم الاستيراد بنجاح', 'success');
+        } catch {
+          showToast('ملف غير صالح', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetSystemBtn').addEventListener('click', async () => {
+      if (!state.adminUnlocked) return;
+      if (!confirm('تصفير جميع البيانات إلى الصفر؟')) return;
+      state.items = [];
+      state.trash = [];
+      state.logs = [];
+      state.stocktakes = [];
+      await pushToCloud();
+      renderAll();
+      showToast('تم التصفير إلى الصفر');
+    });
+
+    function renderKPIs() {
+      const totalItems = state.items.length;
+      const lowItems = state.items.filter(i => {
+        const st = getItemStatus(i);
+        return st.code === 'low' || st.code === 'out';
+      }).length;
+      const okItems = state.items.filter(i => getItemStatus(i).code === 'ok').length;
+
+      document.getElementById('kpiTotalItems').textContent = totalItems;
+      document.getElementById('kpiLowItems').textContent = lowItems;
+      document.getElementById('kpiOkItems').textContent = okItems;
+
+      document.getElementById('navItemsCount').textContent = totalItems;
+      document.getElementById('navLogsCount').textContent = state.logs.length;
+      document.getElementById('navLowCount').textContent = lowItems;
+      document.getElementById('navStocktakeCount').textContent = state.stocktakes.length;
+      document.getElementById('navTrashCount').textContent = state.trash.length;
+    }
+
+    function renderInventory() {
+      const q = (document.getElementById('searchInventoryInput').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatusSelect').value;
+
+      const filtered = state.items.filter(i => {
+        const st = getItemStatus(i);
+        const matchesStatus = statusFilter === 'all' || st.code === statusFilter;
+        const matchesText = !q || i.name.toLowerCase().includes(q) || (i.category || '').toLowerCase().includes(q);
+        return matchesStatus && matchesText;
+      });
+
+      const tbody = document.getElementById('inventoryTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="8" class="empty-cell">
+              <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h4>لا توجد مواد حالياً</h4>
+                <p>أضف بنودك من قسم «إدارة البنود» لتظهر هنا.</p>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const st = getItemStatus(item);
+        const deleteBtnHtml = state.adminUnlocked
+          ? `<button class="btn btn-danger btn-sm" onclick="moveItemToTrash('${item.id}')" title="نقل إلى السلة">🗑️</button>`
+          : '';
+
+        return `
+          <tr>
+            <td data-label="#">${idx + 1}</td>
+            <td data-label="المادة"><strong>${item.name}</strong></td>
+            <td data-label="الفئة">${item.category || 'عام'}</td>
+            <td data-label="الوحدة">${item.unit}</td>
+            <td data-label="الرصيد الحالي"><strong>${formatNum(item.qty)}</strong></td>
+            <td data-label="الحد الأدنى">${formatNum(item.minQty)}</td>
+            <td data-label="الحالة"><span class="status-tag ${st.cls}">${st.label}</span></td>
+            <td data-label="الحركة" class="no-print">
+              <div class="quick-action-box">
+                <input type="number" step="any" min="0.01" id="quickQty_${item.id}" class="input quick-qty-input" placeholder="الكمية" />
+                <button class="btn btn-success btn-step-lg" onclick="requestMovementConfirm('${item.id}', 'in')" title="إضافة">+</button>
+                <button class="btn btn-outline btn-step-lg" onclick="requestMovementConfirm('${item.id}', 'out')" title="سحب">-</button>
+                ${deleteBtnHtml}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderStocktake() {
+      const tbody = document.getElementById('stocktakeTableBody');
+      if (!state.items.length) {
+        tbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="5" class="empty-cell">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h4>لا توجد مواد للجرد</h4>
+                <p>أضف مواد أولاً لإجراء الجرد.</p>
+              </div>
+            </td>
+          </tr>`;
+      } else {
+        tbody.innerHTML = state.items.map(item => {
+          const sysQty = Number(item.qty) || 0;
+          return `
+            <tr>
+              <td data-label="المادة"><strong>${item.name}</strong></td>
+              <td data-label="الوحدة">${item.unit}</td>
+              <td data-label="الرصيد بالنظام">${formatNum(sysQty)}</td>
+              <td data-label="الكمية الفعلية">
+                <input type="number" step="any" min="0" class="input actual-qty-input"
+                  data-item-id="${item.id}" data-sys-qty="${sysQty}"
+                  placeholder="${formatNum(sysQty)}" style="width:110px;"
+                  oninput="updateRowDiff(this)" />
+              </td>
+              <td data-label="الفارق" class="row-diff-cell" style="font-weight:800;">0</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const savedBox = document.getElementById('savedStocktakesList');
+      if (!state.stocktakes.length) {
+        savedBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><h4>لا توجد لقطات جرد محفوظة</h4></div>`;
+        return;
+      }
+
+      savedBox.innerHTML = state.stocktakes.map(st => {
+        const dt = new Date(st.timestamp).toLocaleString('ar-IQ');
+        const totalDiffs = st.rows.filter(r => r.diff !== 0).length;
+        return `
+          <div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:11px 13px;margin-bottom:8px;background:var(--surface-alt);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:12.5px;">📅 ${dt}</strong>
+              <span class="status-tag ${totalDiffs ? 'tag-low' : 'tag-ok'}">${totalDiffs ? `فروقات: ${totalDiffs}` : 'مطابق'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              ${st.rows.map(r => `${r.itemName}: نظامي ${formatNum(r.systemQty)} / فعلي ${formatNum(r.actualQty)} (${r.diff > 0 ? '+' : ''}${formatNum(r.diff)})`).join(' • ')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function updateRowDiff(inputEl) {
+      const sysQty = Number(inputEl.dataset.sysQty) || 0;
+      const actual = inputEl.value === '' ? sysQty : (Number(inputEl.value) || 0);
+      const diff = Number((actual - sysQty).toFixed(4));
+      const cell = inputEl.closest('tr').querySelector('.row-diff-cell');
+      cell.textContent = (diff > 0 ? '+' : '') + formatNum(diff);
+      cell.style.color = diff === 0 ? 'var(--muted)' : (diff > 0 ? 'var(--success)' : 'var(--danger)');
+    }
+
+    function renderLogs() {
+      const typeFilter = document.getElementById('logTypeFilter').value;
+      const shiftFilter = document.getElementById('logShiftFilter').value;
+      const q = (document.getElementById('logSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = state.logs.filter(l => {
+        const okType = typeFilter === 'all' || l.type === typeFilter;
+        const okShift = shiftFilter === 'all' || l.shift === shiftFilter;
+        const okText = !q || (l.itemName || '').toLowerCase().includes(q) || (l.employee || '').toLowerCase().includes(q);
+        return okType && okShift && okText;
+      });
+
+      const tbody = document.getElementById('logsTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="8" class="empty-cell">
+              <div class="empty-state">
+                <div class="empty-icon">🕒</div>
+                <h4>لا توجد حركات مسجلة</h4>
+              </div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const dt = new Date(l.timestamp).toLocaleString('ar-IQ');
+        const isIn = l.type === 'in';
+        return `
+          <tr>
+            <td data-label="التاريخ">${dt}</td>
+            <td data-label="النوع"><span class="status-tag ${isIn ? 'tag-in' : 'tag-outflow'}">${isIn ? 'إضافة (+)' : 'سحب (-)'}</span></td>
+            <td data-label="المادة"><strong>${l.itemName}</strong></td>
+            <td data-label="الكمية">${formatNum(l.qty)} ${l.unit || ''}</td>
+            <td data-label="الرصيد بعد">${formatNum(l.balanceAfter)}</td>
+            <td data-label="الموظف">${l.employee}</td>
+            <td data-label="الشفت"><span class="status-tag tag-shift">${l.shift}</span></td>
+            <td data-label="ملاحظة">${l.note || '—'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderAnalytics() {
+      const shortages = state.items.filter(i => {
+        const st = getItemStatus(i);
+        return st.code === 'low' || st.code === 'out';
+      });
+
+      const shortBox = document.getElementById('shortagesList');
+      if (!shortages.length) {
+        shortBox.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><h4>لا توجد نواقص حالياً</h4></div>`;
+      } else {
+        shortBox.innerHTML = shortages.map(i => {
+          const st = getItemStatus(i);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;">
+              <div>
+                <strong>${i.name}</strong>
+                <div style="font-size:11.5px;color:var(--muted);">الحالي: ${formatNum(i.qty)} ${i.unit} | الحد: ${formatNum(i.minQty)}</div>
+              </div>
+              <span class="status-tag ${st.cls}">${st.label}</span>
+            </div>`;
+        }).join('');
+      }
+
+      const consumptionMap = {};
+      state.logs.filter(l => l.type === 'out').forEach(l => {
+        consumptionMap[l.itemName] = (consumptionMap[l.itemName] || 0) + (Number(l.qty) || 0);
+      });
+
+      const sortedCons = Object.entries(consumptionMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const barsBox = document.getElementById('topConsumedBars');
+      if (!sortedCons.length) {
+        barsBox.innerHTML = `<div class="empty-state"><div class="empty-icon">📉</div><h4>لا توجد بيانات سحب بعد</h4></div>`;
+      } else {
+        const maxVal = sortedCons[0][1] || 1;
+        barsBox.innerHTML = sortedCons.map(([name, val]) => {
+          const pct = Math.max(8, Math.round((val / maxVal) * 100));
+          return `
+            <div class="bar-row">
+              <div class="bar-meta"><span>${name}</span><span>${formatNum(val)}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            </div>`;
+        }).join('');
+      }
+
+      const morningLogs = state.logs.filter(l => l.shift === 'صباحي');
+      const eveningLogs = state.logs.filter(l => l.shift === 'مسائي');
+      const morningOut = morningLogs.filter(l => l.type === 'out').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      const eveningOut = eveningLogs.filter(l => l.type === 'out').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+
+      document.getElementById('shiftAnalyticsBox').innerHTML = `
+        <div class="grid-2">
+          <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
+            <strong style="color:var(--espresso);">☀️ الصباحي</strong>
+            <div style="font-size:12.5px;margin-top:4px;">حركات: <strong>${morningLogs.length}</strong> | مسحوب: <strong>${formatNum(morningOut)}</strong></div>
+          </div>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
+            <strong style="color:var(--espresso);">🌙 المسائي</strong>
+            <div style="font-size:12.5px;margin-top:4px;">حركات: <strong>${eveningLogs.length}</strong> | مسحوب: <strong>${formatNum(eveningOut)}</strong></div>
+          </div>
+        </div>`;
+    }
+
+    function renderAdmin() {
+      const badge = document.getElementById('adminStatusBadge');
+      const lockedBox = document.getElementById('adminLockedBox');
+      const unlockedBox = document.getElementById('adminUnlockedBox');
+
+      if (state.adminUnlocked) {
+        badge.textContent = '🔓 الإدارة: مفتوحة';
+        lockedBox.style.display = 'none';
+        unlockedBox.style.display = 'block';
+      } else {
+        badge.textContent = '🔒 الإدارة: مقفلة';
+        lockedBox.style.display = 'block';
+        unlockedBox.style.display = 'none';
+      }
+
+      const trashBox = document.getElementById('trashListBox');
+      if (!state.trash.length) {
+        trashBox.innerHTML = `<div class="empty-state"><div class="empty-icon">🗑️</div><h4>السلة فارغة</h4></div>`;
+        return;
+      }
+
+      trashBox.innerHTML = state.trash.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;">
+          <div>
+            <strong>${t.name}</strong>
+            <span style="font-size:12px;color:var(--muted);"> (${formatNum(t.qty)} ${t.unit})</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-success btn-sm" onclick="restoreFromTrash('${t.id}')">استرجاع</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteForever('${t.id}')">حذف</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderInventory();
+      renderStocktake();
+      renderLogs();
+      renderAnalytics();
+      renderAdmin();
+    }
+
+    ['searchInventoryInput', 'filterStatusSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderInventory);
+      document.getElementById(id).addEventListener('change', renderInventory);
+    });
+
+    ['logTypeFilter', 'logShiftFilter', 'logSearchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderLogs);
+      document.getElementById(id).addEventListener('change', renderLogs);
+    });
+
+    loadLocalState();
+    renderAll();
+    syncFromCloud();
+    setInterval(syncFromCloud, 8000);
+  </script>
+</body>
+</html>
