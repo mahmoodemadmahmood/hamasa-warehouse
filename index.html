@@ -425,6 +425,10 @@
       background: var(--success);
     }
 
+    .kpi-card.info::before {
+      background: var(--info);
+    }
+
     .kpi-label {
       font-size: 11.5px;
       font-weight: 700;
@@ -445,6 +449,10 @@
 
     .kpi-card.success .kpi-value {
       color: var(--success);
+    }
+
+    .kpi-card.info .kpi-value {
+      color: var(--info);
     }
 
     .kpi-sub {
@@ -537,6 +545,20 @@
       outline: none;
       border-color: var(--crimson);
       box-shadow: 0 0 0 3px rgba(110, 17, 26, 0.12);
+    }
+
+    .quick-qty-input {
+      width: 78px !important;
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+      text-align: center;
+    }
+
+    .quick-action-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     /* Buttons */
@@ -1015,20 +1037,20 @@
         <div class="kpi-value" id="kpiTotalItems">0</div>
         <div class="kpi-sub">مادة نشطة بالمخزن</div>
       </div>
-      <div class="kpi-card success">
-        <div class="kpi-label">إجمالي الرصيد</div>
-        <div class="kpi-value" id="kpiTotalQty">0</div>
-        <div class="kpi-sub">مجموع الوحدات الحالية</div>
-      </div>
       <div class="kpi-card danger">
         <div class="kpi-label">النواقص والحرج</div>
         <div class="kpi-value" id="kpiLowItems">0</div>
         <div class="kpi-sub">أقل من الحد أو نافد</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">إجمالي الحركات</div>
-        <div class="kpi-value" id="kpiTotalMovements">0</div>
-        <div class="kpi-sub" id="kpiShiftSplit">صباحي: 0 | مسائي: 0</div>
+      <div class="kpi-card success">
+        <div class="kpi-label">مواد متوفرة</div>
+        <div class="kpi-value" id="kpiOkItems">0</div>
+        <div class="kpi-sub">ضمن الحد الطبيعي</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">حركات اليوم</div>
+        <div class="kpi-value" id="kpiTodayMovements">0</div>
+        <div class="kpi-sub" id="kpiTodayShiftSplit">صباحي: 0 | مسائي: 0</div>
       </div>
     </section>
 
@@ -1388,6 +1410,16 @@
       return { code: 'ok', label: 'متوفر', cls: 'tag-ok' };
     }
 
+    function isSameDay(isoStr, dateObj = new Date()) {
+      if (!isoStr) return false;
+      const d = new Date(isoStr);
+      return (
+        d.getFullYear() === dateObj.getFullYear() &&
+        d.getMonth() === dateObj.getMonth() &&
+        d.getDate() === dateObj.getDate()
+      );
+    }
+
     const sideDrawer = document.getElementById('sideDrawer');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
 
@@ -1462,12 +1494,12 @@
     });
 
     document.getElementById('unlockAdminBtn').addEventListener('click', () => {
-      requireAdmin(() => renderAdmin());
+      requireAdmin(() => renderAll());
     });
 
     document.getElementById('lockAdminBtn').addEventListener('click', () => {
       state.adminUnlocked = false;
-      renderAdmin();
+      renderAll();
       showToast('تم قفل الإدارة');
     });
 
@@ -1478,7 +1510,7 @@
         const cb = state.pendingAdminAction;
         pinModal.classList.remove('open');
         state.pendingAdminAction = null;
-        renderAdmin();
+        renderAll();
         showToast('تم فتح الإدارة', 'success');
         if (typeof cb === 'function') cb();
       } else {
@@ -1585,19 +1617,34 @@
       showToast(type === 'in' ? 'تمت الإضافة بنجاح' : 'تم السحب بنجاح', 'success');
     });
 
-    function quickAdjust(itemId, type) {
+    function quickAdjustWithAmount(itemId, type) {
       const item = state.items.find(i => i.id === itemId);
       if (!item) return;
-      const emp = document.getElementById('movEmployee').value.trim() || 'مباشر';
-      const shift = document.getElementById('movShift').value || 'صباحي';
-      const delta = 1;
 
-      if (type === 'out' && item.qty < delta) {
-        showToast('الرصيد غير كافٍ', 'error');
+      const emp = document.getElementById('movEmployee').value.trim();
+      if (!emp) {
+        showToast('اكتب اسم الموظف أولاً في حقل الحركة المباشرة', 'error');
+        document.getElementById('movEmployee')?.focus();
         return;
       }
 
-      item.qty = Number((type === 'in' ? item.qty + delta : item.qty - delta).toFixed(4));
+      const inputEl = document.getElementById(`quickQty_${itemId}`);
+      const delta = Number(inputEl?.value);
+      if (!delta || delta <= 0) {
+        showToast('أدخل رقماً أكبر من صفر في خانة الكمية', 'error');
+        inputEl?.focus();
+        return;
+      }
+
+      const shift = document.getElementById('movShift').value || 'صباحي';
+      const currentQty = Number(item.qty) || 0;
+
+      if (type === 'out' && delta > currentQty) {
+        showToast(`الرصيد المتاح (${formatNum(currentQty)}) لا يكفي`, 'error');
+        return;
+      }
+
+      item.qty = Number((type === 'in' ? currentQty + delta : currentQty - delta).toFixed(4));
       state.logs.unshift({
         id: 'log_' + Date.now(),
         itemId: item.id,
@@ -1608,24 +1655,28 @@
         balanceAfter: item.qty,
         employee: emp,
         shift,
-        note: 'تعديل سريع',
+        note: 'إجراء سريع برقم مخصص',
         timestamp: new Date().toISOString()
       });
 
+      if (inputEl) inputEl.value = '';
       saveState();
       renderAll();
+      showToast(type === 'in' ? `تمت إضافة ${formatNum(delta)} ${item.unit}` : `تم سحب ${formatNum(delta)} ${item.unit}`, 'success');
     }
 
     function moveItemToTrash(itemId) {
-      requireAdmin(() => {
-        const idx = state.items.findIndex(i => i.id === itemId);
-        if (idx === -1) return;
-        const [removed] = state.items.splice(idx, 1);
-        state.trash.unshift(removed);
-        saveState();
-        renderAll();
-        showToast(`تم نقل "${removed.name}" إلى السلة`);
-      });
+      if (!state.adminUnlocked) {
+        showToast('الحذف متاح لوضع الإدارة فقط', 'error');
+        return;
+      }
+      const idx = state.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const [removed] = state.items.splice(idx, 1);
+      state.trash.unshift(removed);
+      saveState();
+      renderAll();
+      showToast(`تم نقل "${removed.name}" إلى السلة`);
     }
 
     function restoreFromTrash(itemId) {
@@ -1748,25 +1799,26 @@
 
     function renderKPIs() {
       const totalItems = state.items.length;
-      const totalQty = state.items.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
       const lowItems = state.items.filter(i => {
         const st = getItemStatus(i);
         return st.code === 'low' || st.code === 'out';
       }).length;
-      const totalMovements = state.logs.length;
-      const morningCount = state.logs.filter(l => l.shift === 'صباحي').length;
-      const eveningCount = state.logs.filter(l => l.shift === 'مسائي').length;
+      const okItems = state.items.filter(i => getItemStatus(i).code === 'ok').length;
+
+      const todayLogs = state.logs.filter(l => isSameDay(l.timestamp));
+      const todayMorning = todayLogs.filter(l => l.shift === 'صباحي').length;
+      const todayEvening = todayLogs.filter(l => l.shift === 'مسائي').length;
 
       document.getElementById('kpiTotalItems').textContent = totalItems;
-      document.getElementById('kpiTotalQty').textContent = formatNum(totalQty);
       document.getElementById('kpiLowItems').textContent = lowItems;
-      document.getElementById('kpiTotalMovements').textContent = totalMovements;
-      document.getElementById('kpiShiftSplit').textContent = `صباحي: ${morningCount} | مسائي: ${eveningCount}`;
+      document.getElementById('kpiOkItems').textContent = okItems;
+      document.getElementById('kpiTodayMovements').textContent = todayLogs.length;
+      document.getElementById('kpiTodayShiftSplit').textContent = `صباحي: ${todayMorning} | مسائي: ${todayEvening}`;
 
       document.getElementById('navItemsCount').textContent = totalItems;
       document.getElementById('tabItemsCount').textContent = totalItems;
-      document.getElementById('navLogsCount').textContent = totalMovements;
-      document.getElementById('tabLogsCount').textContent = totalMovements;
+      document.getElementById('navLogsCount').textContent = state.logs.length;
+      document.getElementById('tabLogsCount').textContent = state.logs.length;
       document.getElementById('navLowCount').textContent = lowItems;
       document.getElementById('tabLowCount').textContent = lowItems;
       document.getElementById('navStocktakeCount').textContent = state.stocktakes.length;
@@ -1810,6 +1862,10 @@
 
       tbody.innerHTML = filtered.map((item, idx) => {
         const st = getItemStatus(item);
+        const deleteBtnHtml = state.adminUnlocked
+          ? `<button class="btn btn-danger btn-sm" onclick="moveItemToTrash('${item.id}')" title="نقل إلى السلة">🗑️</button>`
+          : '';
+
         return `
           <tr>
             <td data-label="#">${idx + 1}</td>
@@ -1820,10 +1876,11 @@
             <td data-label="الحد الأدنى">${formatNum(item.minQty)}</td>
             <td data-label="الحالة"><span class="status-tag ${st.cls}">${st.label}</span></td>
             <td data-label="إجراء سريع" class="no-print">
-              <div style="display:flex;gap:5px;">
-                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'in')">+</button>
-                <button class="btn btn-outline btn-sm" onclick="quickAdjust('${item.id}', 'out')">-</button>
-                <button class="btn btn-danger btn-sm" onclick="moveItemToTrash('${item.id}')">🗑️</button>
+              <div class="quick-action-box">
+                <input type="number" step="any" min="0.01" id="quickQty_${item.id}" class="input quick-qty-input" placeholder="الكمية" />
+                <button class="btn btn-success btn-sm" onclick="quickAdjustWithAmount('${item.id}', 'in')" title="إضافة الكمية">+</button>
+                <button class="btn btn-outline btn-sm" onclick="quickAdjustWithAmount('${item.id}', 'out')" title="سحب الكمية">-</button>
+                ${deleteBtnHtml}
               </div>
             </td>
           </tr>`;
