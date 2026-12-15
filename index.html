@@ -370,17 +370,22 @@
       font-weight: 900;
     }
 
-    /* KPI Strip */
+    /* KPI Strip (3 Cards) */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
 
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+    }
+
     @media (min-width: 820px) {
       .kpi-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 18px;
       }
@@ -400,7 +405,7 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 13px;
+      padding: 12px 14px;
       box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
@@ -425,19 +430,15 @@
       background: var(--success);
     }
 
-    .kpi-card.info::before {
-      background: var(--info);
-    }
-
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 2px;
     }
 
     .kpi-value {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 900;
       color: var(--crimson);
       line-height: 1.2;
@@ -451,17 +452,10 @@
       color: var(--success);
     }
 
-    .kpi-card.info .kpi-value {
-      color: var(--info);
-    }
-
     .kpi-sub {
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* Cards & Panels */
@@ -548,17 +542,27 @@
     }
 
     .quick-qty-input {
-      width: 78px !important;
-      padding: 6px 8px !important;
-      font-size: 12px !important;
+      width: 86px !important;
+      padding: 8px 9px !important;
+      font-size: 13px !important;
       text-align: center;
     }
 
     .quick-action-box {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .btn-step-lg {
+      width: 42px;
+      height: 38px;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0 !important;
+      border-radius: 10px;
     }
 
     /* Buttons */
@@ -863,6 +867,16 @@
       color: var(--crimson);
     }
 
+    .confirm-summary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
     /* Toast */
     .toast-wrap {
       position: fixed;
@@ -1030,7 +1044,7 @@
       </button>
     </div>
 
-    <!-- KPI Strip -->
+    <!-- KPI Strip (3 Cards) -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">إجمالي البنود</div>
@@ -1047,65 +1061,21 @@
         <div class="kpi-value" id="kpiOkItems">0</div>
         <div class="kpi-sub">ضمن الحد الطبيعي</div>
       </div>
-      <div class="kpi-card info">
-        <div class="kpi-label">حركات اليوم</div>
-        <div class="kpi-value" id="kpiTodayMovements">0</div>
-        <div class="kpi-sub" id="kpiTodayShiftSplit">صباحي: 0 | مسائي: 0</div>
-      </div>
     </section>
 
-    <!-- TAB 1: INVENTORY & DIRECT MOVEMENTS -->
+    <!-- TAB 1: INVENTORY -->
     <section id="section-inventory" class="tab-section">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">⚡ حركة مباشرة (سحب / إضافة)</div>
-          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">تنفيذ فوري بدون قيود موافقة</span>
-        </div>
-        <form id="movementForm" class="form-grid">
-          <div class="field">
-            <label for="movItemSelect">المادة</label>
-            <select id="movItemSelect" class="select" required>
-              <option value="">اختر مادة...</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="movType">نوع الحركة</label>
-            <select id="movType" class="select" required>
-              <option value="out">سحب من المخزن (-)</option>
-              <option value="in">إضافة إلى المخزن (+)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="movQty">الكمية</label>
-            <input type="number" id="movQty" class="input" step="any" min="0.01" placeholder="0" required />
-          </div>
-          <div class="field">
-            <label for="movEmployee">اسم الموظف</label>
-            <input type="text" id="movEmployee" class="input" placeholder="اكتب الاسم" required />
-          </div>
-          <div class="field">
-            <label for="movShift">الشفت</label>
-            <select id="movShift" class="select">
+          <div class="panel-title">📦 جدول المخزن الحالي</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:620px;" class="no-print">
+            <input type="text" id="actorEmployeeInput" class="input" style="flex:1 1 150px;" placeholder="اسم الموظف..." />
+            <select id="actorShiftSelect" class="select" style="flex:1 1 115px;">
               <option value="صباحي">صباحي</option>
               <option value="مسائي">مسائي</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="movNote">ملاحظة</label>
-            <input type="text" id="movNote" class="input" placeholder="اختياري" />
-          </div>
-          <div class="field">
-            <button type="submit" class="btn btn-primary" style="width:100%;">تنفيذ الحركة الآن</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">📦 جدول المخزن الحالي</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:420px;" class="no-print">
-            <input type="text" id="searchInventoryInput" class="input" style="flex:1 1 170px;" placeholder="بحث بالمادة أو الفئة..." />
-            <select id="filterStatusSelect" class="select" style="flex:1 1 140px;">
+            <input type="text" id="searchInventoryInput" class="input" style="flex:1 1 160px;" placeholder="بحث بالمادة أو الفئة..." />
+            <select id="filterStatusSelect" class="select" style="flex:1 1 130px;">
               <option value="all">كل الحالات</option>
               <option value="ok">متوفر</option>
               <option value="low">منخفض</option>
@@ -1125,7 +1095,7 @@
                 <th>الرصيد الحالي</th>
                 <th>الحد الأدنى</th>
                 <th>الحالة</th>
-                <th class="no-print">إجراء سريع</th>
+                <th class="no-print">الحركة</th>
               </tr>
             </thead>
             <tbody id="inventoryTableBody"></tbody>
@@ -1319,6 +1289,25 @@
     </section>
   </main>
 
+  <!-- Movement Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmMovModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="confirmMovTitle">تأكيد الحركة</h3>
+        <button class="drawer-close" style="color:var(--ink);border-color:var(--border);" id="closeConfirmMovBtn">✕</button>
+      </div>
+      <div class="confirm-summary" id="confirmMovSummary"></div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="confirmMovNote">ملاحظة (اختياري)</label>
+        <input type="text" id="confirmMovNote" class="input" placeholder="اكتب ملاحظة إذا وجدت..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelConfirmMovBtn">إلغاء</button>
+        <button type="button" class="btn btn-primary btn-sm" id="approveConfirmMovBtn">تأكيد التنفيذ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIN Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
@@ -1361,6 +1350,7 @@
       pin: DEFAULT_PIN,
       adminUnlocked: false,
       pendingAdminAction: null,
+      pendingMovement: null,
       activeTab: 'inventory'
     };
 
@@ -1408,16 +1398,6 @@
       if (qty <= 0) return { code: 'out', label: 'نافد', cls: 'tag-out' };
       if (min > 0 && qty <= min) return { code: 'low', label: 'منخفض', cls: 'tag-low' };
       return { code: 'ok', label: 'متوفر', cls: 'tag-ok' };
-    }
-
-    function isSameDay(isoStr, dateObj = new Date()) {
-      if (!isoStr) return false;
-      const d = new Date(isoStr);
-      return (
-        d.getFullYear() === dateObj.getFullYear() &&
-        d.getMonth() === dateObj.getMonth() &&
-        d.getDate() === dateObj.getDate()
-      );
     }
 
     const sideDrawer = document.getElementById('sideDrawer');
@@ -1519,6 +1499,110 @@
       }
     });
 
+    // Confirm Movement Modal
+    const confirmMovModal = document.getElementById('confirmMovModal');
+    const confirmMovSummary = document.getElementById('confirmMovSummary');
+    const confirmMovNote = document.getElementById('confirmMovNote');
+
+    function closeConfirmMovModal() {
+      confirmMovModal.classList.remove('open');
+      state.pendingMovement = null;
+    }
+
+    document.getElementById('closeConfirmMovBtn').addEventListener('click', closeConfirmMovModal);
+    document.getElementById('cancelConfirmMovBtn').addEventListener('click', closeConfirmMovModal);
+
+    function requestMovementConfirm(itemId, type) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const emp = document.getElementById('actorEmployeeInput').value.trim();
+      if (!emp) {
+        showToast('اكتب اسم الموظف أولاً', 'error');
+        document.getElementById('actorEmployeeInput')?.focus();
+        return;
+      }
+
+      const inputEl = document.getElementById(`quickQty_${itemId}`);
+      const delta = Number(inputEl?.value);
+      if (!delta || delta <= 0) {
+        showToast('أدخل رقماً أكبر من صفر في خانة الكمية', 'error');
+        inputEl?.focus();
+        return;
+      }
+
+      const currentQty = Number(item.qty) || 0;
+      if (type === 'out' && delta > currentQty) {
+        showToast(`الرصيد المتاح (${formatNum(currentQty)}) لا يكفي للسحب`, 'error');
+        return;
+      }
+
+      const shift = document.getElementById('actorShiftSelect').value || 'صباحي';
+      const nextQty = Number((type === 'in' ? currentQty + delta : currentQty - delta).toFixed(4));
+
+      state.pendingMovement = {
+        itemId: item.id,
+        type,
+        delta,
+        nextQty,
+        emp,
+        shift,
+        inputId: `quickQty_${itemId}`
+      };
+
+      document.getElementById('confirmMovTitle').textContent =
+        type === 'in' ? 'تأكيد إضافة للمخزن (+)' : 'تأكيد سحب من المخزن (-)';
+
+      confirmMovSummary.innerHTML = `
+        <div><strong>المادة:</strong> ${item.name} (${item.unit})</div>
+        <div><strong>نوع الحركة:</strong> ${type === 'in' ? 'إضافة (+)' : 'سحب (-)'}</div>
+        <div><strong>الكمية:</strong> ${formatNum(delta)} ${item.unit}</div>
+        <div><strong>الرصيد الحالي:</strong> ${formatNum(currentQty)} ← <strong>بعد الحركة:</strong> ${formatNum(nextQty)}</div>
+        <div><strong>الموظف / الشفت:</strong> ${emp} — ${shift}</div>
+      `;
+
+      confirmMovNote.value = '';
+      confirmMovModal.classList.add('open');
+      setTimeout(() => document.getElementById('approveConfirmMovBtn')?.focus(), 80);
+    }
+
+    document.getElementById('approveConfirmMovBtn').addEventListener('click', () => {
+      const pm = state.pendingMovement;
+      if (!pm) return;
+      const item = state.items.find(i => i.id === pm.itemId);
+      if (!item) return;
+
+      const note = confirmMovNote.value.trim();
+      item.qty = pm.nextQty;
+
+      state.logs.unshift({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit,
+        type: pm.type,
+        qty: pm.delta,
+        balanceAfter: item.qty,
+        employee: pm.emp,
+        shift: pm.shift,
+        note,
+        timestamp: new Date().toISOString()
+      });
+
+      const inp = document.getElementById(pm.inputId);
+      if (inp) inp.value = '';
+
+      saveState();
+      closeConfirmMovModal();
+      renderAll();
+      showToast(
+        pm.type === 'in'
+          ? `تم تأكيد إضافة ${formatNum(pm.delta)} ${item.unit}`
+          : `تم تأكيد سحب ${formatNum(pm.delta)} ${item.unit}`,
+        'success'
+      );
+    });
+
     document.getElementById('addItemForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!state.adminUnlocked) return;
@@ -1565,105 +1649,6 @@
       renderAll();
       showToast(`تمت إضافة "${name}"`, 'success');
     });
-
-    document.getElementById('movementForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const itemId = document.getElementById('movItemSelect').value;
-      const type = document.getElementById('movType').value;
-      const qty = Number(document.getElementById('movQty').value);
-      const employee = document.getElementById('movEmployee').value.trim();
-      const shift = document.getElementById('movShift').value;
-      const note = document.getElementById('movNote').value.trim();
-
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) {
-        showToast('اختر مادة أولاً', 'error');
-        return;
-      }
-      if (!qty || qty <= 0) {
-        showToast('أدخل كمية صحيحة', 'error');
-        return;
-      }
-      if (!employee) {
-        showToast('أدخل اسم الموظف', 'error');
-        return;
-      }
-
-      const currentQty = Number(item.qty) || 0;
-      if (type === 'out' && qty > currentQty) {
-        showToast(`الرصيد (${formatNum(currentQty)}) لا يكفي`, 'error');
-        return;
-      }
-
-      item.qty = Number((type === 'in' ? currentQty + qty : currentQty - qty).toFixed(4));
-      state.logs.unshift({
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        itemId: item.id,
-        itemName: item.name,
-        unit: item.unit,
-        type,
-        qty,
-        balanceAfter: item.qty,
-        employee,
-        shift,
-        note,
-        timestamp: new Date().toISOString()
-      });
-
-      saveState();
-      document.getElementById('movQty').value = '';
-      document.getElementById('movNote').value = '';
-      renderAll();
-      showToast(type === 'in' ? 'تمت الإضافة بنجاح' : 'تم السحب بنجاح', 'success');
-    });
-
-    function quickAdjustWithAmount(itemId, type) {
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
-
-      const emp = document.getElementById('movEmployee').value.trim();
-      if (!emp) {
-        showToast('اكتب اسم الموظف أولاً في حقل الحركة المباشرة', 'error');
-        document.getElementById('movEmployee')?.focus();
-        return;
-      }
-
-      const inputEl = document.getElementById(`quickQty_${itemId}`);
-      const delta = Number(inputEl?.value);
-      if (!delta || delta <= 0) {
-        showToast('أدخل رقماً أكبر من صفر في خانة الكمية', 'error');
-        inputEl?.focus();
-        return;
-      }
-
-      const shift = document.getElementById('movShift').value || 'صباحي';
-      const currentQty = Number(item.qty) || 0;
-
-      if (type === 'out' && delta > currentQty) {
-        showToast(`الرصيد المتاح (${formatNum(currentQty)}) لا يكفي`, 'error');
-        return;
-      }
-
-      item.qty = Number((type === 'in' ? currentQty + delta : currentQty - delta).toFixed(4));
-      state.logs.unshift({
-        id: 'log_' + Date.now(),
-        itemId: item.id,
-        itemName: item.name,
-        unit: item.unit,
-        type,
-        qty: delta,
-        balanceAfter: item.qty,
-        employee: emp,
-        shift,
-        note: 'إجراء سريع برقم مخصص',
-        timestamp: new Date().toISOString()
-      });
-
-      if (inputEl) inputEl.value = '';
-      saveState();
-      renderAll();
-      showToast(type === 'in' ? `تمت إضافة ${formatNum(delta)} ${item.unit}` : `تم سحب ${formatNum(delta)} ${item.unit}`, 'success');
-    }
 
     function moveItemToTrash(itemId) {
       if (!state.adminUnlocked) {
@@ -1805,15 +1790,9 @@
       }).length;
       const okItems = state.items.filter(i => getItemStatus(i).code === 'ok').length;
 
-      const todayLogs = state.logs.filter(l => isSameDay(l.timestamp));
-      const todayMorning = todayLogs.filter(l => l.shift === 'صباحي').length;
-      const todayEvening = todayLogs.filter(l => l.shift === 'مسائي').length;
-
       document.getElementById('kpiTotalItems').textContent = totalItems;
       document.getElementById('kpiLowItems').textContent = lowItems;
       document.getElementById('kpiOkItems').textContent = okItems;
-      document.getElementById('kpiTodayMovements').textContent = todayLogs.length;
-      document.getElementById('kpiTodayShiftSplit').textContent = `صباحي: ${todayMorning} | مسائي: ${todayEvening}`;
 
       document.getElementById('navItemsCount').textContent = totalItems;
       document.getElementById('tabItemsCount').textContent = totalItems;
@@ -1826,15 +1805,6 @@
     }
 
     function renderInventory() {
-      const select = document.getElementById('movItemSelect');
-      const prevSelected = select.value;
-      select.innerHTML = '<option value="">اختر مادة...</option>' + state.items.map(i =>
-        `<option value="${i.id}">${i.name} (${formatNum(i.qty)} ${i.unit})</option>`
-      ).join('');
-      if (state.items.some(i => i.id === prevSelected)) {
-        select.value = prevSelected;
-      }
-
       const q = (document.getElementById('searchInventoryInput').value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('filterStatusSelect').value;
 
@@ -1875,11 +1845,11 @@
             <td data-label="الرصيد الحالي"><strong>${formatNum(item.qty)}</strong></td>
             <td data-label="الحد الأدنى">${formatNum(item.minQty)}</td>
             <td data-label="الحالة"><span class="status-tag ${st.cls}">${st.label}</span></td>
-            <td data-label="إجراء سريع" class="no-print">
+            <td data-label="الحركة" class="no-print">
               <div class="quick-action-box">
                 <input type="number" step="any" min="0.01" id="quickQty_${item.id}" class="input quick-qty-input" placeholder="الكمية" />
-                <button class="btn btn-success btn-sm" onclick="quickAdjustWithAmount('${item.id}', 'in')" title="إضافة الكمية">+</button>
-                <button class="btn btn-outline btn-sm" onclick="quickAdjustWithAmount('${item.id}', 'out')" title="سحب الكمية">-</button>
+                <button class="btn btn-success btn-step-lg" onclick="requestMovementConfirm('${item.id}', 'in')" title="إضافة">+</button>
+                <button class="btn btn-outline btn-step-lg" onclick="requestMovementConfirm('${item.id}', 'out')" title="سحب">-</button>
                 ${deleteBtnHtml}
               </div>
             </td>
